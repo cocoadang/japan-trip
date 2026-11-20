@@ -1,15 +1,21 @@
 <!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>오키나와 여행 플래너</title><style>body{margin:0;background:#f5f3ed;color:#183c35;font:16px system-ui}main{max-width:1050px;margin:auto;padding:36px}h1{font-size:48px;letter-spacing:-3px}label{display:inline-grid;gap:8px;margin:8px}input,select,button{font:inherit;padding:12px;border:1px solid #b5c6bd;border-radius:10px}button{background:#185846;color:white;cursor:pointer}section{background:white;border-radius:20px;padding:24px;margin:20px 0}small{color:#576c64}a{color:#17694e}#cards{display:flex;gap:12px;flex-wrap:wrap}#cards button{flex:1;min-width:140px}li{margin:16px 0} @media print{button{display:none}body{background:white}}*{box-sizing:border-box}body{line-height:1.65}h1{line-height:1.2}input,select{max-width:100%;min-height:48px}button,a{touch-action:manipulation}button:focus-visible,a:focus-visible{outline:3px solid #e5a444;outline-offset:3px}#cards button[aria-pressed=true]{background:#e7a744;color:#183c35}#cards{position:sticky;top:0;padding:10px 0;background:#f5f3ed;z-index:2}#cards button{min-width:0;padding:12px 5px}#hotel a,.flight a{display:inline-block;padding:8px 0} .pill{font-size:13px;background:#e4eee7;padding:5px 10px;border-radius:30px} @media(max-width:600px){main{padding:22px 16px}h1{font-size:38px;letter-spacing:-2px}section{padding:20px 16px;margin:16px 0}label{display:flex;margin:12px 0}input,select{width:100%}#cards{gap:5px}#cards small{font-size:10px}h2{font-size:22px}#total{font-size:21px}button{min-height:48px}li{padding-left:2px}#costs{display:grid;grid-template-columns:1fr 1fr;gap:10px}#costs label{font-size:13px}} @media print{#cards{position:static}a{color:black}} 
-.flight-schedules{display:grid;gap:16px;margin:20px 0}
+.flight-jump{display:inline-block;margin:0 14px 12px 0;font-weight:700}
+.flight-leg-links{display:flex;flex-wrap:wrap;gap:8px 20px;margin:0 0 10px}
+#flight,.flight-schedule{scroll-margin-top:10px}
+.flight-schedules{display:grid;gap:12px;margin:10px 0 14px}
 .flight-schedule{min-width:0;padding:14px 12px;border:1px solid #d9e4db;border-radius:12px}
-.flight-schedule h3{margin:0 0 8px}
+.flight-schedule h3{margin:0 0 4px}
 .flight-schedule table{width:100%;border-collapse:collapse;font-size:14px}
-.flight-schedule th,.flight-schedule td{text-align:left;padding:8px 4px;border-bottom:1px solid #e5ece6}
+.flight-schedule th,.flight-schedule td{text-align:left;padding:5px 4px;border-bottom:1px solid #e5ece6}
 .flight-schedule td:nth-child(n+2){white-space:nowrap;font-variant-numeric:tabular-nums}
 .flight-schedule tbody tr:last-child td{border-bottom:0}
-.flight-schedule .flight-carrier{display:block;color:#53675f;font-size:13px}
+.flight-schedule .flight-carrier{margin-left:6px;color:#53675f;font-size:13px}
+.flight-schedule .flight-status{display:block;color:#805120;font-size:12px;font-weight:600}
+.flight-schedule .flight-date{margin:0 0 6px;font-size:14px}
+@media(max-width:380px){.flight-schedule .flight-carrier{display:block;margin-left:0}}
 .flight-schedule a,.flight-source-links a{padding:0}
 @media(min-width:760px){.flight-schedules{grid-template-columns:repeat(2,minmax(0,1fr))}}
-</style><main><h1 id="trip-title">둘이 떠나는 오키나와</h1><p id="trip-summary">2026년 12월 14일(월)~18일(금) · 4박 5일 · 2명</p><section><label>출발일<input id="date" type="date" min="2026-12-01" max="2027-01-31" value="2026-12-14"></label><label>여행 기간<select id="days"><option value="3">2박 3일</option><option value="4">3박 4일</option><option value="5" selected>4박 5일</option></select></label><label>인원<input id="people" type="number" min="1" max="50" value="2"></label><label>출발 공항<select id="origin"><option>인천 ICN</option><option>부산 PUS</option><option>김포 GMP</option></select></label><p id="warning"></p></section><div id="cards"></div><section id="intro"></section><section id="budget-section"><h2>예산으로 항공·숙소 추천받기</h2><p>식비·교통·관광비를 먼저 남겨 두고, 예산 안의 조합을 찾아드립니다.</p><label>예산 기준<select id="budget-mode"><option value="person">1인 전체 여행 예산</option><option value="group">일행 전체 여행 예산</option></select></label><label>등록 예산 (원)<input id="budget-value" type="number" min="0" step="10000" value="900000"></label><button id="budget-register">예산 등록 · 추천 보기</button><p id="budget-notice" aria-live="polite"></p><div id="recommendations"></div><small>실시간 예약 상품이 아닌 계획용 추천입니다. 항공·객실 금액은 아래에서 수정할 수 있는 추정값이며, 좌석·트윈 객실·세금·수하물 포함 여부를 예약처에서 확인하세요.</small><details><summary>추천에 쓰는 항공·숙소 예상 단가 수정</summary><div id="candidate-prices"></div></details></section><section id="flight" class="flight"></section><section id="hotel"></section><section><h2>여행 예산 계산</h2><small>아래 금액은 임의의 계획용 가정(원)입니다. 실제 항공료·숙박료·좌석·객실을 조회하지 않습니다. 직접 확인한 금액으로 바꾸세요.</small><div id="costs"></div><h2 id="total"></h2><p id="formula"></p></section><section><h2>하루씩, 여유 있게</h2><ol id="plan"></ol></section><section><h2>예약 준비</h2><p id="links"></p><ul><li>숙소는 2인 1실 기준으로 계산합니다. 더블·트윈 객실 여부와 취소 조건을 확인하세요.</li><li>항공 검색에서 출발·도착일과 인원을 다시 입력하고 총액·수하물·취소 조건을 확인하세요. 노선 운항 여부는 출발 공항별로 확인해야 합니다.</li><li>가고 싶은 식당은 휴무일을 확인하고 필요한 경우 예약하세요.</li><li>겨울 이동은 여유 있게 잡고, 귀국일에는 다른 도시로 이동하지 않는 편을 권합니다.</li></ul><button onclick="window.print()">일정 인쇄 / PDF 저장</button> <button id="save">일정 텍스트 저장</button></section><small>계절 참고: <a href="https://www.japan.travel/en/guide/december/" target="_blank" rel="noopener">일본정부관광국 12월 안내</a> · 연말은 혼잡과 휴무에 주의하세요. 행사 일정과 영업시간은 예약 전 재확인하세요.</small></main><script>
+</style><main><h1 id="trip-title">둘이 떠나는 오키나와</h1><p id="trip-summary">2026년 12월 14일(월)~18일(금) · 4박 5일 · 2명</p><a class="flight-jump" href="#flight">항공편 전체 보기 ↓</a><section><label>출발일<input id="date" type="date" min="2026-12-01" max="2027-01-31" value="2026-12-14"></label><label>여행 기간<select id="days"><option value="3">2박 3일</option><option value="4">3박 4일</option><option value="5" selected>4박 5일</option></select></label><label>인원<input id="people" type="number" min="1" max="50" value="2"></label><label>출발 공항<select id="origin"><option>인천 ICN</option><option>부산 PUS</option><option>김포 GMP</option></select></label><p id="warning"></p></section><div id="cards"></div><section id="intro"></section><section id="flight" class="flight"></section><section id="budget-section"><h2>예산으로 항공·숙소 추천받기</h2><p>식비·교통·관광비를 먼저 남겨 두고, 예산 안의 조합을 찾아드립니다.</p><label>예산 기준<select id="budget-mode"><option value="person">1인 전체 여행 예산</option><option value="group">일행 전체 여행 예산</option></select></label><label>등록 예산 (원)<input id="budget-value" type="number" min="0" step="10000" value="900000"></label><button id="budget-register">예산 등록 · 추천 보기</button><p id="budget-notice" aria-live="polite"></p><div id="recommendations"></div><small>실시간 예약 상품이 아닌 계획용 추천입니다. 항공·객실 금액은 아래에서 수정할 수 있는 추정값이며, 좌석·트윈 객실·세금·수하물 포함 여부를 예약처에서 확인하세요.</small><details><summary>추천에 쓰는 항공·숙소 예상 단가 수정</summary><div id="candidate-prices"></div></details></section><section id="hotel"></section><section><h2>여행 예산 계산</h2><small>아래 금액은 임의의 계획용 가정(원)입니다. 실제 항공료·숙박료·좌석·객실을 조회하지 않습니다. 직접 확인한 금액으로 바꾸세요.</small><div id="costs"></div><h2 id="total"></h2><p id="formula"></p></section><section><h2>하루씩, 여유 있게</h2><ol id="plan"></ol></section><section><h2>예약 준비</h2><p id="links"></p><ul><li>숙소는 2인 1실 기준으로 계산합니다. 더블·트윈 객실 여부와 취소 조건을 확인하세요.</li><li>항공 검색에서 출발·도착일과 인원을 다시 입력하고 총액·수하물·취소 조건을 확인하세요. 노선 운항 여부는 출발 공항별로 확인해야 합니다.</li><li>가고 싶은 식당은 휴무일을 확인하고 필요한 경우 예약하세요.</li><li>겨울 이동은 여유 있게 잡고, 귀국일에는 다른 도시로 이동하지 않는 편을 권합니다.</li></ul><button onclick="window.print()">일정 인쇄 / PDF 저장</button> <button id="save">일정 텍스트 저장</button></section><small>계절 참고: <a href="https://www.japan.travel/en/guide/december/" target="_blank" rel="noopener">일본정부관광국 12월 안내</a> · 연말은 혼잡과 휴무에 주의하세요. 행사 일정과 영업시간은 예약 전 재확인하세요.</small></main><script>
 const data=[['후쿠오카','FUK','이동 부담을 줄이고 맛집과 산책을 즐기는 모임에 우선 추천','하카타역 주변: 공항 이동과 근교 출발에 편리한 호텔 5객실 권장','공항 → 하카타 체크인 → 캐널시티 → 예약한 저녁 식사','다자이후 당일치기 → 텐진 쇼핑','오호리 공원 → 모모치 해변, 비가 오면 박물관','하카타 자유시간 → 카페, 희망자만 별도 쇼핑','숙소 주변 식사 → 공항 이동'],['오사카','KIX','먹거리·쇼핑·교토 관광을 함께 원하는 모임에 추천','난바 또는 우메다: 같은 역 인근 호텔로 객실 통일','간사이공항 → 난바 체크인 → 도톤보리','교토 당일치기: 기요미즈데라 → 기온, 도보량 주의','오사카성 → 우메다 쇼핑','나라 당일치기 또는 오사카 자유시간','숙소 주변 식사 → 간사이공항 이동'],['도쿄','TYO','도시 관광과 다양한 취향을 함께 담고 싶은 모임에 추천','우에노 또는 신주쿠: 이용 공항과 연결되는 역 주변','공항 → 체크인 → 숙소 주변 저녁','아사쿠사 → 우에노 → 아키하바라','메이지신궁 → 하라주쿠 → 시부야','긴자 → 도쿄역 → 자유 쇼핑','숙소 주변 산책 → 이용 공항 이동'],['삿포로','CTS','설경을 우선하는 모임에 추천. 눈에 따라 이동 변동 가능','삿포로역 또는 오도리: 역 접근이 좋은 호텔 권장','신치토세공항 → 삿포로 체크인 → 저녁','오타루 당일치기, 악천후면 삿포로 실내 관광','오도리 → 시내 카페 → 쇼핑','시내 자유시간 또는 사전 예약한 온천 당일치기','공항 이동 시간을 넉넉히 확보 → 귀국'],['제주','CJU','여권 없이 가볍게 떠나는 국내 섬 여행. 렌터카나 전세버스로 10명이 함께 움직이기 좋음','제주시 노형·연동: 공항 차량 약 10분, 식당이 많은 시내 호텔 권장','김포·부산 → 제주공항 → 체크인 → 동문시장 저녁','동쪽: 성산일출봉 → 섭지코지 → 월정리 카페','서쪽: 협재해변 → 오설록 티뮤지엄 → 애월 해안도로','남쪽: 천지연폭포 → 서귀포 매일올레시장, 눈 오면 한라산 도로 통제 확인','숙소 주변 식사 → 공항 이동(렌터카 반납 시간 포함)']];
 const okinawaIndex = data.length;
 data.push([
@@ -70,19 +76,21 @@ const okinawaFlights = {
     ]
   }
 };
-function okinawaFlightTable(title, date, schedule, note = '') {
+function okinawaFlightTable(id, title, date, schedule, pendingFlight) {
   const hasSchedule = date === schedule.date;
-  const rows = hasSchedule ? schedule.rows.map(([number, departure, arrival]) => {
+  const flights = pendingFlight ? [pendingFlight, ...schedule.rows] : schedule.rows;
+  const count = pendingFlight ? schedule.rows.length + '편 · 운항 확인 필요 1편' : schedule.rows.length + '편';
+  const rows = hasSchedule ? flights.map(([number, departure, arrival, status]) => {
     const [airline, url] = okinawaAirlines[number.slice(0, 2)];
     return `<tr><td><a href="${url}" target="_blank" rel="noopener" aria-label="${airline} ${number} 항공사 사이트">${number}</a>
-      <span class="flight-carrier">${airline}</span></td><td>${departure}</td><td>${arrival}</td></tr>`;
+      <span class="flight-carrier">${airline}</span>${status ? `<span class="flight-status">${status}</span>` : ''}</td><td>${departure}</td><td>${arrival}</td></tr>`;
   }).join('') : '';
-  return `<div class="flight-schedule">
+  return `<div class="flight-schedule" id="${id}">
     <h3>${title}</h3>
-    <p class="flight-date">${date || '출발일 미선택'}</p>
+    <p class="flight-date">${date || '출발일 미선택'}${hasSchedule ? ' · ' + count : ''}</p>
     ${hasSchedule ? `<table aria-label="${date} ${title} 직항편">
       <thead><tr><th scope="col">편명 · 항공사</th><th scope="col">출발</th><th scope="col">도착</th></tr></thead>
-      <tbody>${rows}</tbody></table>${note}` : '<p>이 날짜의 운항편은 항공편 검색에서 확인하세요.</p>'}
+      <tbody>${rows}</tbody></table>` : '<p>이 날짜의 운항편은 항공편 검색에서 확인하세요.</p>'}
   </div>`;
 }
 function okinawaFlightDetails(origin, start, end) {
@@ -92,11 +100,12 @@ function okinawaFlightDetails(origin, start, end) {
       <p>선택한 공항에서 나하로 가는 항공편의 운항 여부를 확인하세요.</p>`;
   }
   const hasPublishedFlights = start === okinawaFlights.outbound.date || end === okinawaFlights.inbound.date;
-  const returnNote = '<p><small>트리니티항공 TW280 (11:35 → 13:55)은 자료별 첫 운항일이 달라 12월 18일 운항 여부를 항공사에서 확인해야 합니다.</small></p>';
-  return `<div class="flight-schedules">
-    ${okinawaFlightTable('가는 편 · 인천 → 나하', start, okinawaFlights.outbound)}
-    ${okinawaFlightTable('오는 편 · 나하 → 인천', end, okinawaFlights.inbound, returnNote)}
-    </div>${hasPublishedFlights ? `<p><small>2026년 11월 20일 확인한 직항 예정 시간입니다. 한국과 일본은 시차가 없습니다. 편명별 항공사 사이트에서 최신 시간과 2인 좌석·운임을 확인하세요.</small></p>
+  const pendingReturn = ['TW280', '11:35', '13:55', '운항 확인 필요'];
+  return `<nav class="flight-leg-links" aria-label="항공편 목록 바로가기"><a href="#flight-outbound">가는 편 ↓</a><a href="#flight-inbound">오는 편 ↓</a></nav>
+    <div class="flight-schedules">
+    ${okinawaFlightTable('flight-outbound', '가는 편 · 인천 → 나하', start, okinawaFlights.outbound)}
+    ${okinawaFlightTable('flight-inbound', '오는 편 · 나하 → 인천', end, okinawaFlights.inbound, pendingReturn)}
+    </div>${hasPublishedFlights ? `<p><small>2026년 11월 20일 확인한 직항 예정 시간입니다. 한국과 일본은 시차가 없습니다. 편명을 누르면 항공사 사이트에서 최신 시간과 2인 좌석·운임을 확인할 수 있습니다.${end === okinawaFlights.inbound.date ? ' TW280은 공개 자료마다 첫 운항일이 달라 12월 18일 운항 여부를 확인해야 합니다.' : ''}</small></p>
     <p class="flight-source-links"><small><a href="https://dokdokinfo.kr/airline/asia-pacific/japan/okinawa/" target="_blank" rel="noopener">인천공항 정기편 데이터 기반 운항표</a> · <a href="https://www.naha-airport.co.jp/en/flight/month/" target="_blank" rel="noopener">나하공항 운항표</a> · <a href="https://www.koreanair.com/contents/footer/customer-support/notice/2026/2609-rservation-information" target="_blank" rel="noopener">대한항공 편명 변경 공지</a></small></p>` : ''}`;
 }
 const oldRender=render;render=function(){oldRender();const d=data[selected],h=hotels[selected],f=flights[selected];let dt=new Date(($('date').value||'2026-12-14')+'T12:00:00');dt.setDate(dt.getDate()+Number($('days').value)-1);const end=[dt.getFullYear(),String(dt.getMonth()+1).padStart(2,'0'),String(dt.getDate()).padStart(2,'0')].join('-');document.querySelectorAll('#cards button').forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.city)===selected));$('intro').innerHTML+=`<span class="pill">${$('date').value} ~ ${end} · 성인 ${$('people').value}명</span>`;const icn=$('origin').value.includes('ICN');
