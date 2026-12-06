@@ -1,603 +1,276 @@
-<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>오키나와 여행 플래너</title><style>body{margin:0;background:#f5f3ed;color:#183c35;font:16px system-ui}main{max-width:1050px;margin:auto;padding:36px}h1{font-size:48px;letter-spacing:-3px}label{display:inline-grid;gap:8px;margin:8px}input,select,button{font:inherit;padding:12px;border:1px solid #b5c6bd;border-radius:10px}button{background:#185846;color:white;cursor:pointer}section{background:white;border-radius:20px;padding:24px;margin:20px 0}small{color:#576c64}a{color:#17694e}#cards{display:flex;gap:12px;flex-wrap:wrap}#cards button{flex:1;min-width:140px}li{margin:16px 0} @media print{button{display:none}body{background:white}}*{box-sizing:border-box}body{line-height:1.65}h1{line-height:1.2}input,select{max-width:100%;min-height:48px}button,a{touch-action:manipulation}button:focus-visible,a:focus-visible{outline:3px solid #e5a444;outline-offset:3px}#cards button[aria-pressed=true]{background:#e7a744;color:#183c35}#cards{position:sticky;top:0;padding:10px 0;background:#f5f3ed;z-index:2}#cards button{min-width:0;padding:12px 5px}#hotel a,.flight a{display:inline-block;padding:8px 0} .pill{font-size:13px;background:#e4eee7;padding:5px 10px;border-radius:30px} @media(max-width:600px){main{padding:22px 16px}h1{font-size:38px;letter-spacing:-2px}section{padding:20px 16px;margin:16px 0}label{display:flex;margin:12px 0}input,select{width:100%}#cards{gap:5px}#cards small{font-size:10px}h2{font-size:22px}#total{font-size:21px}button{min-height:48px}li{padding-left:2px}#costs{display:grid;grid-template-columns:1fr 1fr;gap:10px}#costs label{font-size:13px}} @media print{#cards{position:static}a{color:black}} 
-.flight-jump{display:inline-block;margin:0 14px 12px 0;font-weight:700}
-.flight-leg-links{display:flex;flex-wrap:wrap;gap:8px 20px;margin:0 0 10px}
-#flight,.flight-schedule{scroll-margin-top:10px}
-.flight-schedules{display:grid;gap:12px;margin:10px 0 14px}
-.flight-schedule{min-width:0;padding:14px 12px;border:1px solid #d9e4db;border-radius:12px}
-.flight-schedule h3{margin:0 0 4px}
-.flight-schedule table{width:100%;border-collapse:collapse;font-size:14px}
-.flight-schedule th,.flight-schedule td{text-align:left;padding:5px 4px;border-bottom:1px solid #e5ece6}
-.flight-schedule td:nth-child(n+2){white-space:nowrap;font-variant-numeric:tabular-nums}
-.flight-schedule tbody tr:last-child td{border-bottom:0}
-.flight-schedule .flight-carrier{margin-left:6px;color:#53675f;font-size:13px}
-.flight-schedule .flight-status{display:block;color:#805120;font-size:12px;font-weight:600}
-.flight-schedule .flight-date{margin:0 0 6px;font-size:14px}
-@media(max-width:380px){.flight-schedule .flight-carrier{display:block;margin-left:0}}
-.flight-schedule a,.flight-source-links a{padding:0}
-@media(min-width:760px){.flight-schedules{grid-template-columns:repeat(2,minmax(0,1fr))}}
-</style><main><h1 id="trip-title">둘이 떠나는 오키나와</h1><p id="trip-summary">2026년 12월 13일(일)~18일(금) · 5박 6일 · 2명</p><a class="flight-jump ok6-quick" href="#plan">날짜별 일정 보기 ↓</a><a class="flight-jump" href="#flight">항공편 전체 보기 ↓</a><section><label>출발일<input id="date" type="date" min="2026-12-01" max="2027-01-31" value="2026-12-13"></label><label>여행 기간<select id="days"><option value="3">2박 3일</option><option value="4">3박 4일</option><option value="5">4박 5일</option><option value="6" selected>5박 6일</option></select></label><label>인원<input id="people" type="number" min="1" max="50" value="2"></label><label>출발 공항<select id="origin"><option>인천 ICN</option><option>부산 PUS</option><option>김포 GMP</option></select></label><p id="warning"></p></section><div id="cards"></div><section id="intro"></section><section id="flight" class="flight"></section><section id="budget-section"><h2>예산으로 항공·숙소 추천받기</h2><p>식비·교통·관광비를 먼저 남겨 두고, 예산 안의 조합을 찾아드립니다.</p><label>예산 기준<select id="budget-mode"><option value="person">1인 전체 여행 예산</option><option value="group">일행 전체 여행 예산</option></select></label><label>등록 예산 (원)<input id="budget-value" type="number" min="0" step="10000" value="900000"></label><button id="budget-register">예산 등록 · 추천 보기</button><p id="budget-notice" aria-live="polite"></p><div id="recommendations"></div><small>실시간 예약 상품이 아닌 계획용 추천입니다. 항공·객실 금액은 아래에서 수정할 수 있는 추정값이며, 좌석·트윈 객실·세금·수하물 포함 여부를 예약처에서 확인하세요.</small><details><summary>추천에 쓰는 항공·숙소 예상 단가 수정</summary><div id="candidate-prices"></div></details></section><section id="hotel"></section><section><h2>여행 예산 계산</h2><small>아래 금액은 임의의 계획용 가정(원)입니다. 실제 항공료·숙박료·좌석·객실을 조회하지 않습니다. 직접 확인한 금액으로 바꾸세요.</small><div id="costs"></div><h2 id="total"></h2><p id="formula"></p></section><section><h2>하루씩, 여유 있게</h2><ol id="plan"></ol></section><section><h2>예약 준비</h2><p id="links"></p><ul><li>숙소는 2인 1실 기준으로 계산합니다. 더블·트윈 객실 여부와 취소 조건을 확인하세요.</li><li>항공 검색에서 출발·도착일과 인원을 다시 입력하고 총액·수하물·취소 조건을 확인하세요. 노선 운항 여부는 출발 공항별로 확인해야 합니다.</li><li>가고 싶은 식당은 휴무일을 확인하고 필요한 경우 예약하세요.</li><li>겨울 이동은 여유 있게 잡고, 귀국일에는 다른 도시로 이동하지 않는 편을 권합니다.</li></ul><button onclick="window.print()">일정 인쇄 / PDF 저장</button> <button id="save">일정 텍스트 저장</button></section><small>계절 참고: <a href="https://www.japan.travel/en/guide/december/" target="_blank" rel="noopener">일본정부관광국 12월 안내</a> · 연말은 혼잡과 휴무에 주의하세요. 행사 일정과 영업시간은 예약 전 재확인하세요.</small></main><script>
-const data=[['후쿠오카','FUK','이동 부담을 줄이고 맛집과 산책을 즐기는 모임에 우선 추천','하카타역 주변: 공항 이동과 근교 출발에 편리한 호텔 5객실 권장','공항 → 하카타 체크인 → 캐널시티 → 예약한 저녁 식사','다자이후 당일치기 → 텐진 쇼핑','오호리 공원 → 모모치 해변, 비가 오면 박물관','하카타 자유시간 → 카페, 희망자만 별도 쇼핑','숙소 주변 식사 → 공항 이동'],['오사카','KIX','먹거리·쇼핑·교토 관광을 함께 원하는 모임에 추천','난바 또는 우메다: 같은 역 인근 호텔로 객실 통일','간사이공항 → 난바 체크인 → 도톤보리','교토 당일치기: 기요미즈데라 → 기온, 도보량 주의','오사카성 → 우메다 쇼핑','나라 당일치기 또는 오사카 자유시간','숙소 주변 식사 → 간사이공항 이동'],['도쿄','TYO','도시 관광과 다양한 취향을 함께 담고 싶은 모임에 추천','우에노 또는 신주쿠: 이용 공항과 연결되는 역 주변','공항 → 체크인 → 숙소 주변 저녁','아사쿠사 → 우에노 → 아키하바라','메이지신궁 → 하라주쿠 → 시부야','긴자 → 도쿄역 → 자유 쇼핑','숙소 주변 산책 → 이용 공항 이동'],['삿포로','CTS','설경을 우선하는 모임에 추천. 눈에 따라 이동 변동 가능','삿포로역 또는 오도리: 역 접근이 좋은 호텔 권장','신치토세공항 → 삿포로 체크인 → 저녁','오타루 당일치기, 악천후면 삿포로 실내 관광','오도리 → 시내 카페 → 쇼핑','시내 자유시간 또는 사전 예약한 온천 당일치기','공항 이동 시간을 넉넉히 확보 → 귀국'],['제주','CJU','여권 없이 가볍게 떠나는 국내 섬 여행. 렌터카나 전세버스로 10명이 함께 움직이기 좋음','제주시 노형·연동: 공항 차량 약 10분, 식당이 많은 시내 호텔 권장','김포·부산 → 제주공항 → 체크인 → 동문시장 저녁','동쪽: 성산일출봉 → 섭지코지 → 월정리 카페','서쪽: 협재해변 → 오설록 티뮤지엄 → 애월 해안도로','남쪽: 천지연폭포 → 서귀포 매일올레시장, 눈 오면 한라산 도로 통제 확인','숙소 주변 식사 → 공항 이동(렌터카 반납 시간 포함)']];
-const okinawaIndex = data.length;
-data.push([
-  '오키나와', 'OKA',
-  '나하를 거점으로 시내 산책, 북부 수족관, 차탄 해안가를 여유 있게 둘러보는 일정입니다.',
-  '나하 국제거리나 유이레일 역 근처에서 더블 또는 트윈 객실을 찾아보세요.',
-  '나하공항 → 유이레일로 숙소 이동 → 국제거리 산책과 저녁',
-  '슈리성 공원 → 쓰보야 도자기 거리 → 마키시 공설시장',
-  '북부 당일치기 → 추라우미 수족관과 해양박공원 → 나하 복귀',
-  '만좌모 산책 → 차탄 아메리칸 빌리지에서 카페와 저녁 산책. 버스로 이동한다면 차탄을 중심으로 둘러보기',
-  '아침 식사와 체크아웃 → 항공편 시간에 맞춰 나하공항 이동'
-]);
-const dateLabel = new Intl.DateTimeFormat('ko-KR', { month: 'long', day: 'numeric', weekday: 'short' });
-function travelDate(offset = 0) {
-  const day = new Date(($('date').value || $('date').defaultValue) + 'T12:00:00');
-  day.setDate(day.getDate() + offset);
-  return day;
-}
-let selected = okinawaIndex;
-const $=id=>document.getElementById(id);let rates=[350000,140000,50000,25000,40000];$('cards').innerHTML=[okinawaIndex, 0, 1, 2, 3, 4].map(i=>`<button data-city="${i}" onclick="selected=${i};render()">${data[i][0]}<br><small>${['가벼운 이동','관광과 먹거리','도시의 다양함','겨울 풍경','국내 섬 여행','바다와 산책'][i]}</small></button>`).join('');$('costs').innerHTML=['왕복 항공 / 1인','객실 / 1박','식비 / 1인·하루','교통 / 1인·하루','관광 / 1인·전체'].map((s,i)=>`<label>${s}<input type="number" min="0" value="${rates[i]}" id="c${i}"></label>`).join('');function render(){let n=Math.max(1,Math.min(50,+$('people').value||2)),days=+$('days').value,d=data[selected],rooms=Math.ceil(n/2);rates=rates.map((_,i)=>Math.max(0,+$('c'+i).value||0));let total=n*rates[0]+rooms*(days-1)*rates[1]+n*days*(rates[2]+rates[3])+n*rates[4];$('intro').innerHTML=`<h2>${d[0]} · ${days-1}박 ${days}일</h2><p>${d[2]}</p><p>🏨 ${d[3]}</p><p>✈ ${$('origin').value} → ${d[1]} 검색 · ${n}명 좌석 확인</p>`;$('total').textContent=`총 ${total.toLocaleString()}원 · 1인 약 ${Math.ceil(total/n).toLocaleString()}원`;$('formula').textContent=`${n}명 / ${rooms}객실 × ${days-1}박 · 쇼핑·보험·통신·예비비 별도`;$('plan').innerHTML=Array.from({length:days},(_,i)=>`<li><b>DAY ${i+1} · ${dateLabel.format(travelDate(i))}</b><br>${i===days-1?d[8]:i===4?'자유 일정':d[4+i]}</li>`).join('');let q=encodeURIComponent($('origin').value+' '+d[0]+' '+$('date').value+' 항공권');$('links').innerHTML=`<a target="_blank" rel="noopener" href="https://www.google.com/travel/flights?q=${q}">항공편 검색 ↗</a>　<a target="_blank" rel="noopener" href="https://www.google.com/maps/search/${encodeURIComponent(d[0]+' 호텔')}">숙소 위치와 후보 보기 ↗</a>`;$('warning').textContent=!$('date').value?'출발일을 선택하세요.':!['12','01'].includes($('date').value.slice(5,7))?'12~1월 겨울 추천 일정입니다. 다른 달은 계절 조건을 확인하세요.':+$('date').value.slice(8)>=25?'연말·월말 일정: 숙박 비용, 휴무, 혼잡을 꼭 확인하세요.':''; }document.querySelectorAll('input,select').forEach(e=>e.addEventListener('input',render));$('save').onclick=()=>{let blob=new Blob([$('intro').innerText+'\n출발: '+$('date').value+'\n'+$('total').innerText+'\n'+$('formula').innerText+'\n'+$('plan').innerText+'\n비용은 계획용 가정이며 실시간 견적이 아닙니다.'],{type:'text/plain;charset=utf-8'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=data[selected][0]+'-여행일정.txt';a.click();URL.revokeObjectURL(a.href)};render();
-</script>
-<script>
-const hotels=[['JR 큐슈 호텔 블러섬 하카타 중앙','https://www.jrk-hotels.co.jp/Hakatachuo/','하카타역 중심 여행에 적합. 트윈 객실 5개를 우선 문의'],['호텔 한큐 레스파이어 오사카','https://www.hankyu-hotel.com/en/hotel/respire/osaka/access','JR 오사카역 도보 약 3분. 교토 당일치기와 우메다 쇼핑에 편리'],['호텔 게이한 쓰키지 긴자 그란데','https://tsukijiginza.hotelkeihan.co.jp/location/','쓰키지·긴자 중심 일정에 적합. 기존 우에노 숙박안 대신 선택 가능'],['JR 인 삿포로','https://www.jr-inn.jp/sapporo/en/','삿포로역 주변 후보. 객실별 정원과 트윈 여부 확인'],['롯데시티호텔 제주','https://www.lottehotel.com/jeju-city/ko/','제주공항에서 차량 약 10분. 시내 식당·면세점 접근이 편하고 동서 이동 출발점으로 무난'],['다이와 로이넷 호텔 나하 국제거리','https://www.daiwaroynet.jp/en/naha-kokusaidori/','유이레일 마키시역과 국제거리 가까이에 있어 공항 이동과 시내 산책에 편리합니다.']];
-const flights=[['KE787','07:45 → 09:15','KE792','13:45 → 15:10','FUK',90],['KE723','08:50 → 10:45','KE726','18:10 → 20:25 (참고 시간)','KIX',120],['KE703','09:55 → 12:25 (참고 시간)','KE704','14:00 → 16:40 (참고 시간)','NRT',150],['KE765','10:05 → 12:50 (참고 시간)','KE766','14:15 → 17:30 (참고 시간)','CTS',180],['','','','','CJU',20],['','','','','OKA']];
-
-const okinawaAirlines = {
-  KE: ['대한항공', 'https://www.koreanair.com/'],
-  LJ: ['진에어', 'https://www.jinair.com/'],
-  ZE: ['이스타항공', 'https://www.eastarjet.com/'],
-  TW: ['트리니티항공', 'https://www.trinityairways.com/'],
-  '7C': ['제주항공', 'https://www.jejuair.net/'],
-  OZ: ['아시아나항공', 'https://flyasiana.com/']
-};
-const okinawaFlights = {
-  outbound: {
-    date: '2026-12-14',
-    rows: [
-      ['KE2147', '08:30', '11:00'],
-      ['LJ391', '09:20', '11:40'],
-      ['LJ395', '10:10', '12:35'],
-      ['ZE631', '11:25', '14:00'],
-      ['TW281', '11:50', '14:25'],
-      ['7C1801', '13:20', '15:50'],
-      ['OZ172', '14:50', '17:25']
-    ]
-  },
-  inbound: {
-    date: '2026-12-18',
-    rows: [
-      ['KE2148', '12:00', '14:20'],
-      ['LJ392', '12:40', '14:55'],
-      ['LJ396', '13:35', '15:55'],
-      ['ZE632', '15:00', '17:50'],
-      ['TW282', '15:25', '17:55'],
-      ['7C1802', '16:50', '19:15'],
-      ['ZE634', '18:35', '20:55'],
-      ['KE2150', '18:45', '21:10']
-    ]
-  }
-};
-function okinawaFlightTable(id, title, date, schedule, pendingFlight) {
-  const hasSchedule = date === schedule.date;
-  const flights = pendingFlight ? [pendingFlight, ...schedule.rows] : schedule.rows;
-  const count = pendingFlight ? schedule.rows.length + '편 · 운항 확인 필요 1편' : schedule.rows.length + '편';
-  const rows = hasSchedule ? flights.map(([number, departure, arrival, status]) => {
-    const [airline, url] = okinawaAirlines[number.slice(0, 2)];
-    return `<tr><td><a href="${url}" target="_blank" rel="noopener" aria-label="${airline} ${number} 항공사 사이트">${number}</a>
-      <span class="flight-carrier">${airline}</span>${status ? `<span class="flight-status">${status}</span>` : ''}</td><td>${departure}</td><td>${arrival}</td></tr>`;
-  }).join('') : '';
-  return `<div class="flight-schedule" id="${id}">
-    <h3>${title}</h3>
-    <p class="flight-date">${date || '출발일 미선택'}${hasSchedule ? ' · ' + count : ''}</p>
-    ${hasSchedule ? `<table aria-label="${date} ${title} 직항편">
-      <thead><tr><th scope="col">편명 · 항공사</th><th scope="col">출발</th><th scope="col">도착</th></tr></thead>
-      <tbody>${rows}</tbody></table>` : '<p>이 날짜의 운항편은 항공편 검색에서 확인하세요.</p>'}
-  </div>`;
-}
-function okinawaFlightDetails(origin, start, end) {
-  if (origin !== 'ICN') {
-    return `<p><span class="flight-date">${start || '출발일 미선택'}</span> · 가는 편 <b>${origin} → OKA</b><br>
-      <span class="flight-date">${end}</span> · 오는 편 <b>OKA → ${origin}</b></p>
-      <p>선택한 공항에서 나하로 가는 항공편의 운항 여부를 확인하세요.</p>`;
-  }
-  const hasPublishedFlights = start === okinawaFlights.outbound.date || end === okinawaFlights.inbound.date;
-  const pendingReturn = ['TW280', '11:35', '13:55', '운항 확인 필요'];
-  return `<nav class="flight-leg-links" aria-label="항공편 목록 바로가기"><a href="#flight-outbound">가는 편 ↓</a><a href="#flight-inbound">오는 편 ↓</a></nav>
-    <div class="flight-schedules">
-    ${okinawaFlightTable('flight-outbound', '가는 편 · 인천 → 나하', start, okinawaFlights.outbound)}
-    ${okinawaFlightTable('flight-inbound', '오는 편 · 나하 → 인천', end, okinawaFlights.inbound, pendingReturn)}
-    </div>${hasPublishedFlights ? `<p><small>2026년 11월 20일 확인한 직항 예정 시간입니다. 한국과 일본은 시차가 없습니다. 편명을 누르면 항공사 사이트에서 최신 시간과 2인 좌석·운임을 확인할 수 있습니다.${end === okinawaFlights.inbound.date ? ' TW280은 공개 자료마다 첫 운항일이 달라 12월 18일 운항 여부를 확인해야 합니다.' : ''}</small></p>
-    <p class="flight-source-links"><small><a href="https://dokdokinfo.kr/airline/asia-pacific/japan/okinawa/" target="_blank" rel="noopener">인천공항 정기편 데이터 기반 운항표</a> · <a href="https://www.naha-airport.co.jp/en/flight/month/" target="_blank" rel="noopener">나하공항 운항표</a> · <a href="https://www.koreanair.com/contents/footer/customer-support/notice/2026/2609-rservation-information" target="_blank" rel="noopener">대한항공 편명 변경 공지</a></small></p>` : ''}`;
-}
-const oldRender=render;render=function(){oldRender();const d=data[selected],h=hotels[selected],f=flights[selected];let dt=new Date(($('date').value||$('date').defaultValue)+'T12:00:00');dt.setDate(dt.getDate()+Number($('days').value)-1);const end=[dt.getFullYear(),String(dt.getMonth()+1).padStart(2,'0'),String(dt.getDate()).padStart(2,'0')].join('-');document.querySelectorAll('#cards button').forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.city)===selected));$('intro').innerHTML+=`<span class="pill">${$('date').value} ~ ${end} · 성인 ${$('people').value}명</span>`;const icn=$('origin').value.includes('ICN');
-if (selected === okinawaIndex) {
-  const origin = $('origin').value.split(' ').at(-1);
-  $('flight').innerHTML = `<h2>항공편과 공항 이동</h2>
-    ${okinawaFlightDetails(origin, $('date').value, end)}
-    <p>나하 시내는 유이레일로 이동할 수 있습니다. 북부 일정에는 렌터카와 나하 출발 고속버스를 비교해 보세요.</p>
-    <p><a href="https://visitokinawajapan.com/plan-your-trip/getting-to-okinawa/international-flights/" target="_blank" rel="noopener">오키나와 국제선 안내 ↗</a> · <a href="https://visitokinawajapan.com/plan-your-trip/getting-around-okinawa/okinawa-by-bus/shuttle-buses/" target="_blank" rel="noopener">관광지 버스 안내 ↗</a></p>`;
-} else $('flight').innerHTML=`<h2>항공편과 공항 이동</h2><p>${icn?'대한항공 직항 후보':'출발 공항 변경: 아래 인천 기준 후보는 적용되지 않습니다. 별도 조회가 필요합니다.'}</p><p><b>가는 편 ${f[0]}</b> · ICN → ${f[4]}<br>${f[1]}<br><b>오는 편 ${f[2]}</b> · ${f[4]} → ICN<br>${f[3]}</p><small>2026-11-03 공개 운항표 참고 후보입니다. 선택 날짜의 운항·좌석·가격은 미확인입니다. 시간은 한국·일본 현지시각(시차 없음). 날짜가 바뀌면 다시 확인하세요.</small><p><a href="https://www.flight.info/${f[0]}" target="_blank" rel="noopener">가는 편 운항표 ↗</a> · <a href="https://www.flight.info/${f[2]}" target="_blank" rel="noopener">오는 편 운항표 ↗</a> · <a href="https://www.koreanair.com/" target="_blank" rel="noopener">대한항공 예약·최종 확인 ↗</a></p><p>출발 3시간 전 공항 집결 → 도착 후 입국·수하물 60~90분 → 시내 이동 계획 ${f[5]}분. 귀국도 출발 3시간 전 공항 도착을 기준으로 역산하세요.</p>`;$('hotel').innerHTML=`<h2>숙소 후보</h2><h3>${h[0]}</h3><p>${h[2]}</p><p>성인 2인 1실 · ${Math.ceil((+$('people').value||2)/2)}객실 × ${+$('days').value-1}박 문의</p><a href="${h[1]}" target="_blank" rel="noopener">공식 사이트에서 객실·가격 확인 ↗</a><p><small>공식 숙소 안내를 확인한 후보이며 잔여 객실·요금은 조회하지 않았습니다. 같은 숙소의 트윈 객실 확보, 조식·세금·취소 조건을 확인하세요.</small></p>`;if(selected===0){$('plan').firstElementChild.innerHTML='<b>DAY 1</b> · 04:45 인천공항 집결 → KE787 후보 → 09:15 후쿠오카 도착 → 12시 전후 하카타 점심·짐 보관 → 15시 이후 체크인(숙소 확인) → 캐널시티 → 단체 예약 저녁';$('plan').lastElementChild.innerHTML='<b>마지막 날</b> · 아침 식사·체크아웃 → 09:30 전후 숙소 출발 → 10:45까지 공항 도착 → KE792 13:45 출발 후보 → 15:10 인천 도착. 귀국일 근교 일정 제외';}let query=encodeURIComponent(`${$('origin').value} ${f[4]} ${$('date').value} ${end} 왕복 항공권`);$('links').firstElementChild.href='https://www.google.com/travel/flights?q='+query;};
-let share=document.createElement('button');share.textContent='친구에게 일정 링크 공유';document.querySelector('main').insertBefore(share,document.querySelector('main section'));share.onclick=async()=>{let u=new URL(location.href);u.searchParams.set('city',selected);['date','days','people','origin'].forEach(id=>u.searchParams.set(id,$(id).value));rates.forEach((v,i)=>u.searchParams.set('c'+i,v));try{if(navigator.share)await navigator.share({title:$('trip-title').textContent,url:u.href});else{await navigator.clipboard.writeText(u.href);share.textContent='링크 복사 완료';}}catch(e){if(e.name!=='AbortError')prompt('이 링크를 복사하세요',u.href)}};let params=new URLSearchParams(location.search);if(params.has('city')){const city=Number(params.get('city'));if(Number.isInteger(city)&&data[city])selected=city;}['date','days','people','origin','c0','c1','c2','c3','c4'].forEach(id=>{if(params.has(id))$(id).value=params.get(id)});document.querySelectorAll('input,select').forEach(e=>e.addEventListener('input',()=>render()));render();
-</script><style>.recommendation{border:1px solid #cfdbd3;border-radius:16px;padding:18px;margin:14px 0}.recommendation h3{margin:8px 0}.recommendation a{display:inline-block;padding:8px 4px}.budget-good{color:#126047}.budget-short{color:#9b3e24}#budget-section{border:2px solid #bfd2c4}#candidate-prices{display:grid;grid-template-columns:1fr 1fr;gap:8px}#candidate-prices label{font-size:13px;display:flex;flex-direction:column;margin:5px}#budget-notice{font-weight:600}@media(max-width:600px){#budget-section>label{display:flex;flex-direction:column}#budget-register{width:100%}} </style><script>
-const economyHotels=[['토요코인 하카타구치 에키마에','https://www.toyoko-inn.com/eng/search/detail/00043/'],['토요코인 오사카 우메다 나카쓰 No.1','https://www.toyoko-inn.com/eng/hotel_list/'],['토요코인 도쿄 우에노 다와라마치에키','https://www.toyoko-inn.com/eng/hotel_list/'],['토요코인 삿포로에키 기타구치','https://www.toyoko-inn.com/eng/search/detail/00066/access/'],['신라스테이 제주','https://www.shillastay.com/'],['토요코인 오키나와 나하 국제거리 미에바시에키','https://www.toyoko-inn.com/eng/search/detail/00055/']];
-const cityPriceDefaults=[[250000,350000,100000,140000],[280000,400000,110000,180000],[320000,450000,130000,210000],[350000,480000,120000,190000],[100000,160000,90000,150000],[280000,380000,90000,140000]];
-let candidatePrices=cityPriceDefaults.map(a=>a.slice()),registeredBudget=null;
-const budgetParams=new URLSearchParams(location.search);
-try{const b=JSON.parse(localStorage.getItem('japan-budget-v1')||'null');if(b&&Number.isFinite(b.amount)&&b.amount>=0&&['person','group'].includes(b.mode)){registeredBudget=b;$('budget-value').value=b.amount;$('budget-mode').value=b.mode;}}catch{}
-if(budgetParams.has('budget')){let v=Number(budgetParams.get('budget'));if(Number.isFinite(v)&&v>=0){registeredBudget={amount:v,mode:budgetParams.get('budgetMode')==='group'?'group':'person'};$('budget-value').value=v;$('budget-mode').value=registeredBudget.mode;}}
-const won=v=>Math.round(v).toLocaleString()+'원';
-function combinations(city,n,days,other){const prices=candidatePrices[city];let out=[];for(let a=0;a<2;a++)for(let h=0;h<2;h++){const air=prices[a],room=prices[2+h],transport=air*n+room*Math.ceil(n/2)*(days-1);out.push({city,a,h,air,room,transport,total:transport+other,score:a+h*1.2});}return out;}
-function drawBudget(){const n=Math.max(1,Math.min(50,Number($('people').value)||2)),days=Number($('days').value),other=n*(days*(rates[2]+rates[3])+rates[4]);$('candidate-prices').innerHTML=['제주항공 왕복 / 1인','대한항공 왕복 / 1인','토요코인 객실 / 1박','기존 호텔 객실 / 1박'].map((name,i)=>`<label>${name}<input type="number" min="0" step="10000" id="price-${i}" value="${candidatePrices[selected][i]}"></label>`).join('');for(let i=0;i<4;i++)$('price-'+i).onchange=()=>{let v=Number($('price-'+i).value);if(Number.isFinite(v)&&v>=0){candidatePrices[selected][i]=v;drawBudget();}};
-if(!registeredBudget){$('budget-notice').textContent='예산을 등록하면 추천 조합이 나타납니다.';$('recommendations').textContent='';return;}
-const limit=registeredBudget.amount*(registeredBudget.mode==='person'?n:1);$('budget-notice').textContent=`등록 예산 ${won(limit)} (전체) · 식비·교통·관광비 ${won(other)} 별도 확보 · 항공·숙소에 사용 가능 ${won(Math.max(0,limit-other))}`;
-if(selected===4?$('origin').value.includes('ICN'):!$('origin').value.includes('ICN')){$('recommendations').innerHTML=selected===4?'<p>제주 항공 추천은 김포·부산 출발 기준입니다. 출발 공항을 김포 또는 부산으로 바꿔 주세요.</p>':'<p>현재 항공 추천은 인천 출발 기준입니다. 부산·김포 출발은 인천으로 변경하거나 별도 노선을 확인하세요.</p>';return;}
-const combos=combinations(selected,n,days,other),fit=combos.filter(x=>x.total<=limit).sort((a,b)=>b.score-a.score||a.total-b.total);const show=fit.length?fit.slice(0,3):[combos.reduce((a,b)=>a.total<b.total?a:b)];$('recommendations').innerHTML=(fit.length?'':`<p class="budget-short">현재 추정 단가로는 예산 안의 조합이 없습니다. 최저 조합도 ${won(show[0].total-limit)} 부족합니다. 항공·숙소 단가를 확인해 보세요.</p>`)+show.map((c,i)=>{const h=c.h?hotels[selected]:economyHotels[selected];return `<article class="recommendation"><span class="pill">${fit.length?(i===0?'추천 조합':'다른 선택'):'최저 비용 참고'} · 추정 금액</span><h3>${c.a?'대한항공':'제주항공'} + ${h[0]}</h3><p>왕복 항공 ${won(c.air)} × ${n}명<br>숙소 ${won(c.room)} × ${Math.ceil(n/2)}객실 × ${days-1}박<br>항공·숙소 합계 <b>${won(c.transport)}</b></p><p>전체 여행 예상 <b>${won(c.total)}</b> · 1인 ${won(c.total/n)}<br><span class="${c.total<=limit?'budget-good':'budget-short'}">${c.total<=limit?'남는 예산 '+won(limit-c.total):'예산 초과 '+won(c.total-limit)}</span></p><p>${selected===okinawaIndex?'날짜별 편명·출도착 시간은 예약 화면에서 확인':c.a?'기존 대한항공 운항표 후보 참고':'제주항공 직항 후보: 날짜별 편명·출도착 시간은 예약 화면에서 확인'}. 2인 1실 기준이며 잔여 객실은 미확인입니다.</p><a href="${c.a?'https://www.koreanair.com/':'https://www.jejuair.net/'}" target="_blank" rel="noopener">항공 확인 ↗</a> · <a href="${h[1]}" target="_blank" rel="noopener">숙소 확인 ↗</a><br><button data-combo="${c.a}-${c.h}">이 조합을 예산 계산에 적용</button></article>`}).join('');document.querySelectorAll('[data-combo]').forEach(b=>b.onclick=()=>{const [a,h]=b.dataset.combo.split('-').map(Number);$('c0').value=candidatePrices[selected][a];$('c1').value=candidatePrices[selected][2+h];render();$('budget-notice').textContent+=' · 선택한 항공·숙소 단가를 아래 계산에 적용했습니다.';});
-}
-const priorBudgetRender=render;render=function(){priorBudgetRender();drawBudget();};
-$('budget-register').onclick=()=>{const amount=Number($('budget-value').value);if(!$('budget-value').value||!Number.isFinite(amount)||amount<0){$('budget-notice').textContent='0원 이상의 예산을 입력하세요.';return;}registeredBudget={amount,mode:$('budget-mode').value};try{localStorage.setItem('japan-budget-v1',JSON.stringify(registeredBudget));}catch{}drawBudget();};
-const previousShare=share.onclick;share.onclick=async()=>{if(registeredBudget){let u=new URL(location.href);u.searchParams.set('budget',registeredBudget.amount);u.searchParams.set('budgetMode',registeredBudget.mode);history.replaceState(null,'',u);}await previousShare();};
-const previousSave=$('save').onclick;$('save').onclick=()=>{if(!registeredBudget){previousSave();return;}const a=document.createElement('a');const text=$('intro').innerText+'\n'+$('budget-section').innerText+'\n'+$('plan').innerText;const url=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'}));a.href=url;a.download=data[selected][0]+'-여행예산.txt';a.click();URL.revokeObjectURL(url);};render();
-</script><style>
-:root{color-scheme:light}html{scroll-behavior:smooth;scroll-padding-top:20px}body,input,select,button{font-family:"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",Arial,sans-serif;letter-spacing:-.02em}body{color:#203c35;font-size:16px;line-height:1.65;word-break:keep-all;overflow-wrap:anywhere}main{max-width:960px;padding:32px 24px 64px}h1{font-size:42px;letter-spacing:-1.6px;margin:14px 0 20px}h2{font-size:23px;line-height:1.4;margin:0 0 16px}h3{font-size:18px;line-height:1.5}p{margin:12px 0}small{font-size:14px;color:#53675f;line-height:1.7}section{padding:28px;margin:20px 0;box-shadow:0 2px 10px #183c3506;border:1px solid #e1e8e1}label{display:flex!important;flex-direction:column!important;align-items:stretch;gap:8px!important;margin:0!important;font-weight:600;min-width:0;white-space:normal}input,select{display:block;width:100%;min-width:0;min-height:50px;padding:12px 14px;background:#fff;color:#203c35;font-size:16px;font-weight:400;line-height:1.4;border-radius:12px}button{font-size:15px;line-height:1.5;min-height:46px;white-space:normal;padding:12px 16px;border-radius:12px}main>section:first-of-type{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}#warning{grid-column:1/-1;margin:0}#cards{position:static;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:18px 0;padding:0;background:transparent}#cards button{width:100%;padding:14px 8px;border:1px solid #c7d7cd;background:#fff;color:#244b3d;font-weight:700}#cards small{color:#52695d!important;font-weight:400;font-size:12px}#cards button[aria-pressed=true]{background:#185846;color:white;border-color:#185846}#cards button[aria-pressed=true] small{color:#edf7f0!important}#costs,#candidate-prices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:18px}#costs label,#candidate-prices label{font-size:14px}#total{padding:18px;background:#eef4ef;border-radius:12px;font-size:22px;line-height:1.6;margin-top:20px}#budget-section>label{margin:16px 0!important}#budget-register{width:100%;margin:8px 0}#budget-notice{font-size:15px;line-height:1.8;background:#eff5f0;padding:16px;border-radius:12px}#intro{border-left:4px solid #185846}#intro .pill{display:inline-block;line-height:1.8}#recommendations{display:grid;grid-template-columns:1fr;gap:14px}.recommendation{margin:0;padding:20px;background:#fff;border:1px solid #cfdbd3;min-width:0}.recommendation h3{font-size:19px;margin:12px 0}.recommendation p{font-size:15px;line-height:1.85}.recommendation button{width:100%;margin-top:10px}.recommendation a{font-weight:600;padding:8px 6px;font-size:15px}.recommendation .price-summary{background:#f3f7f3;padding:14px;border-radius:10px;font-size:16px}.recommendation details{margin:12px 0}summary{cursor:pointer;font-size:14px;font-weight:600;padding:12px 0}details p{color:#53675f}.pill{font-size:12px;padding:5px 10px;display:inline-block}#plan{padding-left:25px}#plan li{padding:8px 0 14px 4px;border-bottom:1px solid #e5ece6;line-height:1.9}#plan b{display:block;color:#196149;margin-bottom:6px}main>button{width:100%;max-width:340px}#links a{display:inline-block;padding:10px 0}a{overflow-wrap:anywhere}a:focus-visible{outline-offset:2px}
-@media(max-width:680px){main{padding:24px 16px 48px}h1{font-size:33px;line-height:1.3;letter-spacing:-1.3px}h2{font-size:21px}section{padding:20px 18px;margin:16px 0;border-radius:18px}main>section:first-of-type{gap:18px;grid-template-columns:1fr}#cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#cards button{padding:12px 8px;font-size:16px}#cards small{font-size:12px}#costs,#candidate-prices{grid-template-columns:1fr;gap:16px}#total{font-size:20px}small{font-size:13px}.recommendation{padding:18px 15px}.recommendation h3{font-size:18px}.recommendation p{font-size:15px}.pill{font-size:12px}#budget-notice{padding:14px;font-size:14px}main>button{max-width:none}#budget-section{padding:20px 16px}main>p{font-size:15px}main>section:last-of-type>button{display:block;width:100%;margin:10px 0}input[type=date]{min-width:0;max-width:100%}}
-@media print{details{display:block}main{padding:0}section,.recommendation{box-shadow:none;break-inside:avoid}#cards,main>button,#budget-register,[data-combo]{display:none}}
-</style><script>
-const originalDrawMobile=drawBudget;drawBudget=function(){originalDrawMobile();document.querySelectorAll('.recommendation').forEach(card=>{const ps=card.querySelectorAll(':scope > p');if(ps.length<3)return;ps[1].classList.add('price-summary');const detail=document.createElement('details');const summary=document.createElement('summary');summary.textContent='비용 상세 · 예약 전 확인사항';detail.appendChild(summary);detail.appendChild(ps[0]);detail.appendChild(ps[2]);ps[1].after(detail);});};
-const quick=document.createElement('a');quick.href='#budget-section';quick.textContent='예산에 맞는 조합 찾기 ↓';quick.style.cssText='display:block;text-align:center;padding:13px 16px;margin:16px 0;background:#185846;color:white;border-radius:12px;text-decoration:none;font-weight:600';$('intro').after(quick);render();
-</script><style>.photo-strip{display:flex;overflow-x:auto;gap:12px;scroll-snap-type:x mandatory;margin:16px 0;padding-bottom:8px}.photo-strip figure{margin:0;flex:0 0:78%;scroll-snap-align:start;min-width:0}.photo-strip img{width:100%;height:220px;object-fit:cover;border-radius:12px;background:#edf1ec}.photo-strip figcaption{font-size:12px;color:#53675f;margin-top:6px}.stay-price{padding:16px;background:#eff5f0;border-radius:12px;margin:16px 0}.stay-price strong{font-size:21px;display:block}.food-card{border:1px solid #d9e4db;border-radius:16px;margin-top:18px;overflow:hidden}.food-card .food-content{padding:18px}.food-card img{width:100%;height:240px;object-fit:contain;background:#f5f3ed}.food-card h3{margin-top:0}.food-card ul{padding-left:20px}.food-card li{margin:10px 0}.food-card a{display:inline-block;padding:10px 0}.flight-date{display:inline-block;margin:6px 0;font-weight:700;color:#185846}.photo-fallback{background:#eff5f0;padding:18px;font-size:14px;border-radius:12px} @media(min-width:700px){.photo-strip figure{flex:0 0:calc(50% - 6px)}.photo-strip img{height:250px}.food-card{display:grid;grid-template-columns:38% 62%}.food-card img{height:100%;max-height:420px}} @media(max-width:480px){.photo-strip img{height:185px}.food-card img{height:210px}.stay-price strong{font-size:19px}}
-</style><script>
-const photoSets=[['assets/hotel-0-a.webp','assets/hotel-0-b.webp'],['assets/hotel-1-a.webp','assets/hotel-1-b.webp'],['https://tsukijiginza.hotelkeihan.co.jp/wp-content/uploads/sites/128/2025/12/'+encodeURIComponent('コーナーツイン昼1200900_comp.jpg'),'https://tsukijiginza.hotelkeihan.co.jp/wp-content/uploads/sites/128/2025/12/'+encodeURIComponent('外観桜②_comp.jpg')],['assets/hotel-3-a.webp','assets/hotel-3-b.webp'],['https://img.lottehotel.com/cms/asset/2025/01/31/3389/6280-2-2000-roo-LTJC.webp','https://img.lottehotel.com/cms/asset/2025/07/04/29480/250704-1920-mai-LTCJ.webp'],[]];
-const nearbyFood=[
-{name:'하카타 라멘 ShinShin 텐진 본점',area:'텐진 관광 동선 · 하카타역 숙소에서는 지하철·도보 이동 필요',menu:[['하카타 ShinShin 라멘','870엔 · 세금 포함'],['차슈멘','1,110엔 · 세금 포함']],image:'assets/food-0.webp',caption:'공식 메뉴판 · 텐진 본점/고몬도마치점 메뉴 사진',source:'https://www.hakata-shinshin.com/menu_tenjin01',note:'작은 라멘집은 10인 동시 착석이 어려울 수 있어 5명씩 나누어 방문하는 안을 권합니다. 하카타역 지점은 가격이 다를 수 있습니다.'},
-{name:'치보 HERBIS PLAZA 우메다점',area:'오사카역·우메다 숙소 권역 · HERBIS PLAZA',menu:[['믹스 오코노미야키','1,542엔 · 공식 포장 주문가'],['부타타마(돼지고기 오코노미야키)','1,129엔 · 공식 포장 주문가']],image:'assets/food-1.webp',caption:'공식 주문 페이지의 믹스 오코노미야키 사진',source:'https://chibo-herbis.take-eats.jp/',note:'표시 가격은 포장용입니다. 매장 식사 가격과 세금 적용은 다를 수 있습니다. 10인 좌석은 방문 전 매장에 문의하세요.'},
-{name:'스시잔마이 쓰키지 권역',area:'쓰키지·긴자 숙소 주변 · 이용할 지점을 지도에서 확인',menu:[['하나 초밥 세트(국 포함)','2,618엔 · 세금 포함'],['상급 지라시 덮밥(국 포함)','1,738엔 · 세금 포함']],image:'assets/food-2.webp',caption:'공식 메뉴의 하나 초밥 세트 사진',source:'https://www.kiyomura.co.jp/menu?menu_id=4',note:'공식 일반 메뉴 참고 가격입니다. 쓰키지 본점·별관 등 지점별 메뉴와 가격을 재확인하세요. 10인은 사전 좌석 문의를 권합니다.'},
-{name:'시키 하나마루 시계탑점',area:'삿포로역·오도리 관광 권역 · 시계탑 빌딩 1층',menu:[['초밥 포함 7품 코스 + 90분 음료','6,500엔 / 1인'],['상위 7품 코스 + 90분 음료','8,500엔 / 1인']],image:'assets/food-3.webp',caption:'공식 매장 사진 · 코스 요리 사진이 아닙니다',source:'https://www.sushi-hanamaru.com/store/details/s05.html?p=b',note:'공식 안내상 단체 최대 28명, 코스는 3인 이상·2일 전까지 예약 필요. 예약은 전화로 확인하세요. 세금 포함 여부와 계절별 코스 구성은 예약 시 재확인하세요.'},
-{name:'우진해장국',area:'제주시 서사로 11 · 노형·연동 숙소에서 차량 약 10~15분',menu:[['고사리육개장','11,000원'],['몸국','11,000원']],image:'',caption:'',source:'https://www.blockmedia.co.kr/archives/1086493',note:'가격은 2026-05 기사 기준 참고값이며 공식 메뉴판이 아닙니다. 대기 줄이 긴 편이라 10명은 오픈 직후 방문하거나 5명씩 나누어 앉는 안을 권합니다. 공식 사진이 없어 이미지는 생략했습니다.',krw:true}
-];
-nearbyFood.push({
-  name: '마키시 공설시장',
-  area: '나하 국제거리 인근 · 시장과 주변 식당 골목',
-  menu: [['오키나와 소바','돼지고기 육수에 면을 넣은 오키나와 향토 음식'],['고야 참푸루','여주와 두부 등을 볶은 오키나와 가정식']],
-  source: 'https://visitokinawajapan.com/travel-inspiration/get-to-know-naha/',
-  note: '시장 주변 식당에서 메뉴와 영업시간을 확인하세요.'
-});
-const foodSection=document.createElement('section');foodSection.id='nearby-food';$('hotel').after(foodSection);
-const beforeTravelDetails=render;render=function(){beforeTravelDetails();const people=Math.max(1,Math.min(50,Number($('people').value)||2)),nights=Number($('days').value)-1,rooms=Math.ceil(people/2);const start=$('date').value;const dt=new Date((start||$('date').defaultValue)+'T12:00:00');dt.setDate(dt.getDate()+nights);const end=[dt.getFullYear(),String(dt.getMonth()+1).padStart(2,'0'),String(dt.getDate()).padStart(2,'0')].join('-');const departure=start||'출발일 미선택';if(selected!==okinawaIndex)$('flight').innerHTML=$('flight').innerHTML.replace('<b>가는 편','<span class="flight-date">'+departure+' 출국</span><br><b>가는 편').replace('<b>오는 편','<br><span class="flight-date">'+end+' 귀국</span><br><b>오는 편');
-const hotelRate=candidatePrices[selected][3],stayTotal=hotelRate*rooms*nights;
-$('hotel').insertAdjacentHTML('beforeend',`<div class="stay-price"><small>위 호텔의 계획용 예상 단가 · 실시간 견적 아님</small><strong>1객실 · 1박 ${won(hotelRate)}</strong><p>${rooms}객실 × ${nights}박 = <b>${won(stayTotal)}</b><br>1인 숙박비 약 ${won(stayTotal/people)} · 2인 1실 기준</p><small>${departure} 체크인 → ${end} 체크아웃. 추천 단가 수정에서 변경할 수 있습니다. 조식·세금·취소 조건 별도 확인.</small></div>${photoSets[selected].length ? `<div class="photo-strip" aria-label="${hotels[selected][0]} 사진">${photoSets[selected].map((src,i)=>`<figure><a href="${src}" target="_blank" rel="noopener"><img src="${src}" alt="${hotels[selected][0]} 공식 ${i===0?'객실':'호텔'} 대표 사진" loading="lazy" onerror="this.closest('figure').innerHTML='<p class=photo-fallback>사진 제공처에서 불러오지 못했습니다. 아래 공식 사진 링크를 이용해주세요.</p>'"></a><figcaption>${i===0?'객실 대표 이미지 · 예약 객실과 다를 수 있음':'호텔 공식 대표 이미지'}</figcaption></figure>`).join('')}</div><small>사진 출처: 각 호텔 공식 홈페이지 · <a href="${hotels[selected][1]}" target="_blank" rel="noopener">공식 사진·객실 보기 ↗</a></small>` : ''}`);
-const f=nearbyFood[selected];foodSection.innerHTML=`<h2>숙소 권역의 맛집 후보</h2><small>${selected===okinawaIndex?'나하에서 맛볼 수 있는 향토 음식 후보':f.krw?'2026-05 기사 기준 참고 가격 · 원화':'2026-11-03 공식 안내 확인 · 음식 가격은 일본 엔화'}입니다.</small><article class="food-card">${f.image?`<div><a href="${f.image}" target="_blank" rel="noopener"><img src="${f.image}" loading="lazy" alt="${f.caption}"></a><p style="padding:0 12px"><small>${f.caption}</small></p></div>`:''}<div class="food-content"><h3>${f.name}</h3><p>${f.area}</p><ul>${f.menu.map(m=>`<li><b>${m[0]}</b><br>${m[1]}</li>`).join('')}</ul><p><small>${f.note}</small></p><a href="${f.source}" target="_blank" rel="noopener">${selected===okinawaIndex?'오키나와 관광청의 나하 안내':f.krw?'가격 참고 기사':'공식 메뉴·가격 출처'} ↗</a><br><a href="https://www.google.com/maps/search/${encodeURIComponent(f.name)}" target="_blank" rel="noopener">위치·이동 경로 확인 ↗</a></div></article>`;
-};render();
-</script><style>.food-card:not(:has(img)){display:block}</style><script>
-const beforeJeju=render;render=function(){beforeJeju();if(selected!==4)return;const start=$('date').value||$('date').defaultValue,dt=new Date(start+'T12:00:00');dt.setDate(dt.getDate()+Number($('days').value)-1);const end=[dt.getFullYear(),String(dt.getMonth()+1).padStart(2,'0'),String(dt.getDate()).padStart(2,'0')].join('-');const o=$('origin').value,from=o.includes('PUS')?'PUS':o.includes('GMP')?'GMP':'ICN';$('flight').innerHTML=`<h2>항공편과 공항 이동</h2>${from==='ICN'?'<p class="budget-short">인천–제주 노선은 운항이 매우 적습니다. 출발 공항을 김포 또는 부산으로 바꾸는 것을 권합니다.</p>':`<p>${from==='GMP'?'김포':'부산'}–제주는 여러 항공사가 하루 수십 편 운항하는 국내선입니다. 10명이 같은 편에 앉으려면 일찍 예약하세요.</p>`}<p><span class="flight-date">${start} 출발</span><br><b>가는 편</b> · ${from} → CJU · 오전 출발 편 권장 (비행 약 1시간)<br><span class="flight-date">${end} 귀가</span><br><b>오는 편</b> · CJU → ${from} · 오후 출발 편 권장</p><small>국내선이라 신분증만 필요하고 입국 심사가 없습니다. 편명·시간·좌석은 예약 화면에서 확인하세요.</small><p><a href="https://www.jejuair.net/" target="_blank" rel="noopener">제주항공 예약 ↗</a> · <a href="https://www.koreanair.com/" target="_blank" rel="noopener">대한항공 예약 ↗</a></p><p>출발 1시간 전 공항 도착 → 제주 도착 후 렌터카 셔틀 또는 전세버스 이동 약 20~30분. 귀가일은 렌터카 반납 시간을 포함해 출발 2시간 전 반납을 권합니다.</p>`;let q=encodeURIComponent(`${o} 제주 ${start} ${end} 왕복 항공권`);$('links').firstElementChild.href='https://www.google.com/travel/flights?q='+q;};render();
-const renderDestination = render;
-render = function () {
-  renderDestination();
-  const isOkinawa = selected === okinawaIndex;
-  const people = Math.max(1, Math.min(50, Number($('people').value) || 2));
-  const days = Number($('days').value);
-  $('trip-title').textContent = isOkinawa && people === 2 ? '둘이 떠나는 오키나와' : data[selected][0] + ' 여행';
-  $('trip-summary').textContent = `${travelDate().getFullYear()}년 ${dateLabel.format(travelDate())}~${dateLabel.format(travelDate(days - 1))} · ${days - 1}박 ${days}일 · ${people}명`;
-  if (isOkinawa) {
-    $('links').insertAdjacentHTML('beforeend', '　<a href="https://www.churaumi.okinawa/en/guide/hour/" target="_blank" rel="noopener">추라우미 수족관 운영 안내 ↗</a>');
-  }
-};
-render();
-</script>
-
-<style>
-  #ok6-nav {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 8px;
-    padding: 8px 0 12px;
-    margin: 8px 0;
-    -webkit-overflow-scrolling: touch;
-  }
-  #ok6-nav a {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 44px;
-    min-width: 0;
-    padding: 4px 6px;
-    text-align: center;
-    border: 1px solid #cbd5e1;
-    border-radius: 10px;
-    background: #f8fafc;
-    color: #0f172a;
-    font-size: 13px;
-    font-weight: 600;
-    text-decoration: none;
-    white-space: normal;
-    overflow-wrap: anywhere;
-  }
-  #ok6-nav a:focus-visible,
-  .ok6-links a:focus-visible {
-    outline: 3px solid #0284c7;
-    outline-offset: 2px;
-  }
-  #plan.ok6-mode {
-    list-style: none;
-    padding-left: 0;
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 14px;
-  }
-  #plan.ok6-mode > li {
-    border: 1px solid #e2e8f0;
-    border-radius: 14px;
-    padding: 16px;
-    background: #ffffff;
-    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
-    max-width: 100%;
-    box-sizing: border-box;
-    overflow-wrap: anywhere;
-    word-break: keep-all;
-  }
-  .ok6-head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 6px;
-    padding-bottom: 10px;
-    margin-bottom: 12px;
-    border-bottom: 1px solid #f1f5f9;
-  }
-  .ok6-day-title {
-    font-size: 16px;
-    font-weight: 700;
-    color: #0f172a;
-  }
-  .ok6-area {
-    font-size: 13px;
-    font-weight: 600;
-    color: #0369a1;
-    background: #e0f2fe;
-    padding: 3px 8px;
-    border-radius: 6px;
-  }
-  .ok6-slots {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 10px;
-  }
-  .ok6-slot {
-    background: #f8fafc;
-    border-radius: 10px;
-    padding: 10px 12px;
-  }
-  .ok6-slot-label {
-    display: inline-block;
-    font-size: 12px;
-    font-weight: 700;
-    color: #334155;
-    margin-bottom: 4px;
-  }
-  .ok6-slot-text {
-    margin: 0;
-    font-size: 14px;
-    line-height: 1.55;
-    color: #1e293b;
-  }
-  .ok6-box {
-    margin-top: 12px;
-    padding: 10px 12px;
-    border-radius: 10px;
-    background: #fffbeb;
-    border: 1px solid #fde68a;
-    font-size: 13.5px;
-    line-height: 1.5;
-    color: #78350f;
-  }
-  .ok6-food {
-    margin-top: 12px;
-    padding: 10px 12px;
-    border-radius: 10px;
-    background: #f0fdf4;
-    border: 1px solid #bbf7d0;
-    font-size: 13.5px;
-    line-height: 1.5;
-    color: #14532d;
-  }
-  .ok6-food ul {
-    margin: 6px 0 0;
-    padding-left: 18px;
-  }
-  @media (min-width:760px) { #ok6-nav { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
-  .ok6-quick, .ok6-food a { display:inline-flex; align-items:center; min-height:44px; margin-right:8px; text-underline-offset:3px; }
-  .ok6-food li {
-    margin-bottom: 4px;
-  }
-  .ok6-links {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin-top: 12px;
-  }
-  .ok6-links a {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 44px;
-    padding: 0 12px;
-    border-radius: 10px;
-    border: 1px solid #cbd5e1;
-    background: #ffffff;
-    color: #0f172a;
-    font-size: 13px;
-    font-weight: 500;
-    text-decoration: none;
-    box-sizing: border-box;
-  }
-  .ok6-links a.ok6-ref {
-    background: #f1f5f9;
-    color: #334155;
-  }
-  #ok6-sources {
-    margin-top: 14px;
-    padding: 14px;
-    border-radius: 12px;
-    background: #f8fafc;
-    border: 1px solid #e2e8f0;
-    font-size: 13px;
-    line-height: 1.55;
-    color: #475569;
-    overflow-wrap: anywhere;
-  }
-  #ok6-sources strong {
-    color: #0f172a;
-  }
-  #ok6-sources ul {
-    margin: 6px 0 0;
-    padding-left: 18px;
-  }
-  @media print {
-    #ok6-nav, .ok6-links { display: none !important; }
-    #plan.ok6-mode > li { break-inside: avoid; box-shadow: none; border-color: #cbd5e1; }
-  }
-</style>
-<script>
-(function () {
-  var OKINAWA_6DAY_DATA = [
-    {
-      area: '나하공항 → 차탄 (숙박 후보)',
-      slots: [
-        { label: '오전', text: '출발일 일정 (항공편 정보는 하단 항공 블록 참고)' },
-        { label: '오후', text: '오키나와 이동 및 나하공항 도착' },
-        { label: '저녁', text: '나하공항 도착 후 렌터카 수령 가능 시 차탄(아메리칸빌리지/스나베 숙박 후보) 이동, 도착이 늦으면 숙소 체크인 및 저녁 식사만 진행' }
-      ],
-      food: [
-        '차탄 지역 후보: 구루메 회전초밥 이치바 미하마 (4.2/5, 143건 · 익힌 메뉴 포함, 방문 전 최신 영업 여부 확인)'
-      ],
-      places: [
-        { name: '나하공항', query: 'Naha Airport Okinawa' },
-        { name: '미하마 아메리칸빌리지', query: 'Mihama American Village Chatan Okinawa' },
-        { name: '스나베 해안 (차탄)', query: 'Sunabe Seawall Chatan Okinawa' }
-      ],
-      refs: [
-        { name: '오키나와 공식 차탄 가이드', url: 'https://visitokinawajapan.com/destinations/okinawa-main-island/central-okinawa-main-island/chatan/' }
-      ]
-    },
-    {
-      area: '차탄 연안 & 미하마',
-      slots: [
-        { label: '오전', text: '차탄 아라하비치 또는 스나베 중 한 곳 선택 산책' },
-        { label: '오후', text: '미하마 아메리칸빌리지 및 데포아일랜드 일대 둘러보기' },
-        { label: '저녁', text: '날씨에 따라 미하마·데포아일랜드 선셋워크 및 저녁 식사' }
-      ],
-      food: [
-        'Hale Noa Cafe (브런치 4.2/5, 24건 · 저녁 이용 불가)',
-        '구루메 회전초밥 이치바 미하마 (4.2/5, 143건 · 익힌 메뉴 포함, 방문 전 최신 영업 여부 확인)'
-      ],
-      places: [
-        { name: '아라하비치', query: 'Araha Beach Chatan Okinawa' },
-        { name: '스나베', query: 'Sunabe Chatan Okinawa' },
-        { name: '데포아일랜드', query: 'Depot Island Chatan Okinawa' }
-      ],
-      refs: [
-        { name: '오키나와 공식 차탄 가이드', url: 'https://visitokinawajapan.com/destinations/okinawa-main-island/central-okinawa-main-island/chatan/' }
-      ]
-    },
-    {
-      area: '차탄/우라소에 → 나하 (슈리·국제거리)',
-      slots: [
-        { label: '오전', text: '아카짱혼포 한비타운점 방문, 미보유 시 우라소에 PARCO CITY점 이동 (구매 목적 방문)' },
-        { label: '오후', text: '슈리성 방문 (정전 내부는 시간 지정 예약 안내 확인)' },
-        { label: '저녁', text: '일정 여유 시 국제거리·마키시 일대 산책 및 저녁 식사' }
-      ],
-      note: '구매 목적 확인 항목: 리벨 JP2 매직블랙, 레모 3-in-1 + 골드 바운서 스터닝블랙, 호환 어댑터 / 미개봉 재고 여부, 박스 수·크기·무게 및 면세 절차를 매장에서 직접 확인 (재고·예약 확정 아님)',
-      food: [
-        '점심 후보: 슈리소바 (4.1/5, 290건)',
-        '저녁 후보: 유난기 (4.4/5, 594건)'
-      ],
-      places: [
-        { name: '아카짱혼포 한비타운점', query: 'Akachan Honpo Hamby Town Chatan Okinawa' },
-        { name: '아카짱혼포 우라소에 PARCO CITY점', query: 'Akachan Honpo Urasoe Parco City Okinawa' },
-        { name: '슈리성', query: 'Shurijo Castle Naha Okinawa' },
-        { name: '국제거리·마키시', query: 'Kokusai Dori Makishi Naha Okinawa' }
-      ],
-      refs: [
-        { name: '한비타운점 매장 안내', url: 'https://stores.akachan.jp/605' },
-        { name: '우라소에 PARCO CITY점 안내', url: 'https://stores.akachan.jp/602' },
-        { name: '슈리성 정전 시간 지정 예약 안내', url: 'https://oki-park.jp/shurijo/ticket_guide/11414' }
-      ]
-    },
-    {
-      area: '모토부 (북부)',
-      slots: [
-        { label: '오전', text: '북부 모토부 방면 이동 후 해양엑스포공원 일대 관람' },
-        { label: '오후', text: '오키나와 추라우미 수족관 관람 (우천 시 실내 수족관 위주 동선 조정)' },
-        { label: '저녁', text: '모토부 인근 저녁 식사 후 휴식' }
-      ],
-      food: [
-        '점심 후보: 카이호마루 (4.0/5, 117건)',
-        '대안 후보: 모토부 목장 본점 (3.9/5, 108건 · 야키니쿠 대안)'
-      ],
-      places: [
-        { name: '오키나와 추라우미 수족관', query: 'Okinawa Churaumi Aquarium Motobu' },
-        { name: '해양엑스포공원', query: 'Ocean Expo Park Motobu Okinawa' }
-      ],
-      refs: [
-        { name: '추라우미 수족관 운영시간 안내', url: 'https://churaumi.okinawa/en/guide/hour/' },
-        { name: '오키나와 공식 추천 코스', url: 'https://visitokinawajapan.com/plan-your-trip/recommended-trips/three-day-main-island/' }
-      ]
-    },
-    {
-      area: '온나 해안 (세라가키는 숙박 후보)',
-      slots: [
-        { label: '오전', text: '온나 해안 방면 이동 및 만좌모 경관 관람' },
-        { label: '오후', text: '온나노에키 나카유쿠이 시장 들르기 및 해안 드라이브 (세라가키는 숙박 후보지 중 하나)' },
-        { label: '저녁', text: '숙소 체크인 및 온나 일대 저녁 식사' }
-      ],
-      food: [
-        '간식/가벼운 식사 후보: 온나노에키 나카유쿠이 시장 (4.3/5, 805건)'
-      ],
-      places: [
-        { name: '만좌모', query: 'Cape Manzamo Onna Okinawa' },
-        { name: '온나노에키 나카유쿠이 시장', query: 'Onna no Eki Nakayukui Market Onna Okinawa' },
-        { name: '세라가키 (숙박 후보 지역)', query: 'Seragaki Onna Okinawa' }
-      ],
-      refs: [
-        { name: '오키나와 공식 온나 해안 가이드', url: 'https://visitokinawajapan.com/destinations/okinawa-main-island/northern-okinawa-main-island/onna-coast/' }
-      ]
-    },
-    {
-      area: '나하공항 출국',
-      slots: [
-        { label: '오전', text: '숙소 체크아웃 후 렌터카 예약증에 기재된 지정 반납 지점으로 이동 및 차량 반납' },
-        { label: '오후', text: '나하공항 이동, 면세 구입 물품 세관 확인 절차 완료 후 수하물 위탁 및 출국' },
-        { label: '저녁', text: '귀국 일정 마무리' }
-      ],
-      places: [
-        { name: '나하공항 국제선 터미널', query: 'Naha Airport International Terminal Okinawa' }
-      ],
-      refs: [
-        { name: '나하공항 면세품 세관 확인 안내', url: 'https://www.naha-airport.co.jp/news/22570/' }
-      ]
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>오키나와 여행 일정</title>
+  <style>
+    :root {
+      --bg: #f6f8fa;
+      --surface: #ffffff;
+      --text: #1b2430;
+      --muted: #5c6b7a;
+      --primary: #0277bd;
+      --primary-light: #e1f5fe;
+      --border: #dfe6ed;
+      --food-bg: #fff8e7;
+      --food-border: #ffe0a3;
+      --food-text: #8a5300;
+      --radius: 12px;
+      --shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
     }
-  ];
 
-  function escapeHtml(str) {
-    return String(str)
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;')
-      .replace(/'/g, '&#39;');
-  }
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
 
-  function mapsSearchUrl(query) {
-    return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(query);
-  }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Malgun Gothic", sans-serif;
+      line-height: 1.5;
+      -webkit-text-size-adjust: 100%;
+    }
 
-  function isTargetOkinawa6Days() {
-    var dateEl = $('date');
-    var daysEl = $('days');
-    var dateVal = dateEl ? dateEl.value : '';
-    var daysVal = daysEl ? Number(daysEl.value) : 0;
-    return typeof selected !== 'undefined' &&
-      typeof okinawaIndex !== 'undefined' &&
-      selected === okinawaIndex &&
-      dateVal === '2026-12-13' &&
-      daysVal === 6;
-  }
+    .container {
+      width: 100%;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 0 16px 48px;
+    }
 
-  function cleanupCustomUi() {
-    var planEl = $('plan');
-    if (planEl) planEl.classList.remove('ok6-mode');
-    var navEl = $('ok6-nav');
-    if (navEl) navEl.remove();
-    var srcEl = $('ok6-sources');
-    if (srcEl) srcEl.remove();
-  }
+    header.page-header {
+      padding: 28px 0 20px;
+      text-align: center;
+    }
 
-  function renderOkinawa6Days() {
-    var planEl = $('plan');
-    if (!planEl) return;
+    header.page-header h1 {
+      margin: 0 0 6px;
+      font-size: 1.65rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
 
-    cleanupCustomUi();
-    planEl.classList.add('ok6-mode');
+    header.page-header p {
+      margin: 0;
+      font-size: 0.95rem;
+      color: var(--muted);
+      font-weight: 500;
+    }
 
-    var navHtml = '<nav id="ok6-nav" aria-label="일자별 일정 바로가기">' +
-      OKINAWA_6DAY_DATA.map(function (_, i) {
-        var dStr = dateLabel.format(travelDate(i));
-        return '<a href="#ok6-day-' + (i + 1) + '">DAY ' + (i + 1) + ' (' + escapeHtml(dStr) + ')</a>';
-      }).join('') +
-      '</nav>';
-    planEl.insertAdjacentHTML('beforebegin', navHtml);
+    /* Navigation: Mobile 3 cols, Desktop 6 cols, link height 44px */
+    #ok6-nav {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 24px;
+      position: sticky;
+      top: 8px;
+      z-index: 10;
+      background: rgba(246, 248, 250, 0.92);
+      backdrop-filter: blur(8px);
+      padding: 6px 0;
+    }
 
-    planEl.innerHTML = OKINAWA_6DAY_DATA.map(function (day, i) {
-      var dayNum = i + 1;
-      var dStr = dateLabel.format(travelDate(i));
-      var slotsHtml = day.slots.map(function (s) {
-        return '<div class="ok6-slot">' +
-          '<span class="ok6-slot-label">' + escapeHtml(s.label) + '</span>' +
-          '<p class="ok6-slot-text">' + escapeHtml(s.text) + '</p>' +
-          '</div>';
-      }).join('');
-
-      var noteHtml = day.note
-        ? '<div class="ok6-box"><strong>매장 확인 메모:</strong> ' + escapeHtml(day.note) + '</div>'
-        : '';
-
-      var foodHtml = (day.food && day.food.length)
-        ? '<div class="ok6-food"><strong>주변 음식 후보 (참고용):</strong><ul>' +
-          day.food.map(function (f) {
-            var find = [ ['이치바 미하마', 'Gourmet Conveyor Belt Sushi Ichiba Mihama Chatan Okinawa'], ['Hale Noa Cafe', 'Hale Noa Cafe Chatan Okinawa'], ['슈리소바', 'Shuri Soba Naha Okinawa'], ['유난기', 'Yunangi Naha Okinawa'], ['카이호마루', 'Kaihomaru Motobu Okinawa'], ['모토부 목장', 'Yakiniku Motobu Farm Motobu Okinawa'], ['온나노에키', 'Onna no Eki Nakayukui Market Onna Okinawa'] ].find(function (p) { return f.includes(p[0]); });
-            return '<li>' + escapeHtml(f) + (find ? ' <a href="' + escapeHtml(mapsSearchUrl(find[1])) + '" target="_blank" rel="noopener noreferrer" aria-label="' + escapeHtml(find[0]) + ' 지도 검색">지도</a>' : '') + '</li>';
-          }).join('') +
-          '</ul></div>'
-        : '';
-
-      var placeLinks = day.places.map(function (p) {
-        return '<a href="' + mapsSearchUrl(p.query) + '" target="_blank" rel="noopener noreferrer" aria-label="' + escapeHtml(p.name) + ' Google 지도 검색">📍 ' + escapeHtml(p.name) + '</a>';
-      }).join('');
-
-      var refLinks = (day.refs || []).map(function (r) {
-        return '<a class="ok6-ref" href="' + escapeHtml(r.url) + '" target="_blank" rel="noopener noreferrer">🔗 ' + escapeHtml(r.name) + '</a>';
-      }).join('');
-
-      return '<li id="ok6-day-' + dayNum + '" tabindex="-1">' +
-        '<div class="ok6-head">' +
-          '<span class="ok6-day-title">DAY ' + dayNum + ' · ' + escapeHtml(dStr) + '</span>' +
-          '<span class="ok6-area">' + escapeHtml(day.area) + '</span>' +
-        '</div>' +
-        '<div class="ok6-slots">' + slotsHtml + '</div>' +
-        noteHtml +
-        foodHtml +
-        '<div class="ok6-links">' + placeLinks + refLinks + '</div>' +
-      '</li>';
-    }).join('');
-
-    var sourcesHtml = '<aside id="ok6-sources" aria-label="일정 및 식당 출처 안내">' +
-      '<strong>출처 및 유의사항</strong>' +
-      '<ul>' +
-        '<li>식당 평점 및 리뷰 수 출처: 공개 장소 검색 기준 (2026-12-06 수집 · 실시간 정보 아님). 실제 영업시간, 휴무일, 대기 현황은 각 장소의 Google 지도 링크에서 방문 전 최신 정보를 확인하세요.</li>' +
-        '<li>공식 관광·시설 안내: ' +
-          '<a href="https://visitokinawajapan.com/plan-your-trip/recommended-trips/three-day-main-island/" target="_blank" rel="noopener noreferrer">Visit Okinawa 추천 코스</a>, ' +
-          '<a href="https://visitokinawajapan.com/destinations/okinawa-main-island/central-okinawa-main-island/chatan/" target="_blank" rel="noopener noreferrer">차탄 안내</a>, ' +
-          '<a href="https://visitokinawajapan.com/destinations/okinawa-main-island/northern-okinawa-main-island/onna-coast/" target="_blank" rel="noopener noreferrer">온나 해안 안내</a>, ' +
-          '<a href="https://churaumi.okinawa/en/guide/hour/" target="_blank" rel="noopener noreferrer">추라우미 수족관 운영안내</a>, ' +
-          '<a href="https://oki-park.jp/shurijo/ticket_guide/11414" target="_blank" rel="noopener noreferrer">슈리성 정전 예약안내</a>, ' +
-          '<a href="https://www.naha-airport.co.jp/news/22570/" target="_blank" rel="noopener noreferrer">나하공항 세관안내</a>' +
-        '</li>' +
-      '</ul>' +
-    '</aside>';
-    planEl.insertAdjacentHTML('afterend', sourcesHtml);
-  }
-
-  var origRender = window.render;
-  if (typeof origRender === 'function') {
-    window.render = function () {
-      var res = origRender.apply(this, arguments);
-      if (isTargetOkinawa6Days()) {
-        renderOkinawa6Days();
-      } else {
-        cleanupCustomUi();
+    @media (min-width: 768px) {
+      #ok6-nav {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
       }
-      return res;
-    };
-    window.render();
-  }
-})();
-</script>
+    }
+
+    #ok6-nav a {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 44px;
+      padding: 0 8px;
+      background: var(--surface);
+      color: var(--text);
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      box-shadow: var(--shadow);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    #ok6-nav a:hover,
+    #ok6-nav a:focus-visible {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    /* Plan List: Mobile 1-column cards */
+    ol#plan {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 20px;
+    }
+
+    ol#plan > li {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 16px;
+      box-shadow: var(--shadow);
+      min-width: 0;
+      overflow-wrap: break-word;
+    }
+
+    .ok6-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+
+    .ok6-area {
+      display: inline-block;
+      padding: 3px 10px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--primary);
+      background: var(--primary-light);
+      border-radius: 999px;
+      max-width: 100%;
+    }
+
+    .ok6-slot {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 12px 0;
+      border-bottom: 1px dashed var(--border);
+    }
+
+    .ok6-slot:last-of-type {
+      border-bottom: none;
+      padding-bottom: 4px;
+    }
+
+    .ok6-box {
+      background: #f9fbfd;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-top: 8px;
+      font-size: 0.92rem;
+    }
+
+    .ok6-food {
+      background: var(--food-bg);
+      border: 1px solid var(--food-border);
+      color: var(--food-text);
+      border-radius: 10px;
+      padding: 10px 14px;
+      margin-top: 8px;
+      font-size: 0.92rem;
+      font-weight: 500;
+    }
+
+    /* Map & Reference Links: height 44px */
+    .ok6-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .ok6-links a,
+    aside#ok6-sources a {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      height: 44px;
+      padding: 0 14px;
+      background: var(--surface);
+      color: var(--primary);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      text-decoration: none;
+      font-size: 0.88rem;
+      font-weight: 600;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .ok6-links a:hover,
+    .ok6-links a:focus-visible,
+    aside#ok6-sources a:hover,
+    aside#ok6-sources a:focus-visible {
+      background: var(--primary-light);
+      border-color: var(--primary);
+    }
+
+    /* Sources Section */
+    aside#ok6-sources {
+      margin-top: 28px;
+      padding: 18px 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    aside#ok6-sources ul,
+    aside#ok6-sources ol {
+      margin: 10px 0 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+  
+    html, body { overflow-x: clip; }
+    #ok6-nav a { white-space: normal; text-align:center; }
+    #plan > li { scroll-margin-top: 125px; }
+    .ok6-food a { display:inline-flex; align-items:center; min-height:44px; margin-inline-start:4px; }
+    .ok6-slot-text { margin:0; }
+    .ok6-links a, aside#ok6-sources a { height:auto; padding-block:7px; white-space:normal; }
+    @media print { #ok6-nav {display:none} #plan > li {break-inside:avoid;box-shadow:none} }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="page-header">
+      <h1>오키나와 여행 일정</h1>
+      <p>12월 13일(일)~18일(금) · 5박 6일</p>
+    </header>
+
+    <nav id="ok6-nav" aria-label="일자별 일정 바로가기"><a href="#ok6-day-1">12/13 (일)</a><a href="#ok6-day-2">12/14 (월)</a><a href="#ok6-day-3">12/15 (화)</a><a href="#ok6-day-4">12/16 (수)</a><a href="#ok6-day-5">12/17 (목)</a><a href="#ok6-day-6">12/18 (금)</a></nav>
+
+    <main>
+      <ol id="plan" class="ok6-mode"><li id="ok6-day-1" tabindex="-1"><div class="ok6-head"><span class="ok6-day-title">DAY 1 · 12월 13일 (일)</span><span class="ok6-area">나하공항 → 차탄 (숙박 후보)</span></div><div class="ok6-slots"><div class="ok6-slot"><span class="ok6-slot-label">오전</span><p class="ok6-slot-text">출발일 일정 (항공편 정보는 하단 항공 블록 참고)</p></div><div class="ok6-slot"><span class="ok6-slot-label">오후</span><p class="ok6-slot-text">오키나와 이동 및 나하공항 도착</p></div><div class="ok6-slot"><span class="ok6-slot-label">저녁</span><p class="ok6-slot-text">나하공항 도착 후 렌터카 수령 가능 시 차탄(아메리칸빌리지/스나베 숙박 후보) 이동, 도착이 늦으면 숙소 체크인 및 저녁 식사만 진행</p></div></div><div class="ok6-food"><strong>주변 음식 후보 (참고용):</strong><ul><li>차탄 지역 후보: 구루메 회전초밥 이치바 미하마 (4.2/5, 143건 · 익힌 메뉴 포함, 방문 전 최신 영업 여부 확인) <a href="https://www.google.com/maps/search/?api=1&amp;query=Gourmet%20Conveyor%20Belt%20Sushi%20Ichiba%20Mihama%20Chatan%20Okinawa" target="_blank" rel="noopener noreferrer" aria-label="이치바 미하마 지도 검색">지도</a></li></ul></div><div class="ok6-links"><a href="https://www.google.com/maps/search/?api=1&amp;query=Naha%20Airport%20Okinawa" target="_blank" rel="noopener noreferrer" aria-label="나하공항 Google 지도 검색">📍 나하공항</a><a href="https://www.google.com/maps/search/?api=1&amp;query=Mihama%20American%20Village%20Chatan%20Okinawa" target="_blank" rel="noopener noreferrer" aria-label="미하마 아메리칸빌리지 Google 지도 검색">📍 미하마 아메리칸빌리지</a><a href="https://www.google.com/maps/search/?api=1&amp;query=Sunabe%20Seawall%20Chatan%20Okinawa" target="_blank" rel="noopener noreferrer" aria-label="스나베 해안 (차탄) Google 지도 검색">📍 스나베 해안 (차탄)</a><a class="ok6-ref" href="https://visitokinawajapan.com/destinations/okinawa-main-island/central-okinawa-main-island/chatan/" target="_blank" rel="noopener noreferrer">🔗 오키나와 공식 차탄 가이드</a></div></li><li id="ok6-day-2" tabindex="-1"><div class="ok6-head"><span class="ok6-day-title">DAY 2 · 12월 14일 (월)</span><span class="ok6-area">차탄 연안 &amp; 미하마</span></div><div class="ok6-slots"><div class="ok6-slot"><span class="ok6-slot-label">오전</span><p class="ok6-slot-text">차탄 아라하비치 또는 스나베 중 한 곳 선택 산책</p></div><div class="ok6-slot"><span class="ok6-slot-label">오후</span><p class="ok6-slot-text">미하마 아메리칸빌리지 및 데포아일랜드 일대 둘러보기</p></div><div class="ok6-slot"><span class="ok6-slot-label">저녁</span><p class="ok6-slot-text">날씨에 따라 미하마·데포아일랜드 선셋워크 및 저녁 식사</p></div></div><div class="ok6-food"><strong>주변 음식 후보 (참고용):</strong><ul><li>Hale Noa Cafe (브런치 4.2/5, 24건 · 저녁 이용 불가) <a href="https://www.google.com/maps/search/?api=1&amp;query=Hale%20Noa%20Cafe%20Chatan%20Okinawa" target="_blank" rel="noopener noreferrer" aria-label="Hale Noa Cafe 지도 검색">지도</a></li><li>구루메 회전초밥 이치바 미하마 (4.2/5, 143건 · 익힌 메뉴 포함, 방문 전 최신 영업 여부 확인) <a href="https://www.google.com/maps/search/?api=1&amp;query=Gourmet%20Conveyor%20Belt%20Sushi%20Ichiba%20Mihama%20Chatan%20Okinawa" target="_blank" rel="noopener noreferrer" aria-label="이치바 미하마 지도 검색">지도</a></li></ul></div><div class="ok6-links"><a href="https://www.google.com/maps/search/?api=1&amp;query=Araha%20Beach%20Chatan%20Okinawa" target="_blank" rel="noopener noreferrer" aria-label="아라하비치 Google 지도 검색">📍 아라하비치</a><a href="https://www.google.com/maps/search/?api=1&amp;query=Sunabe%20Chatan%20Okinawa" target="_blank" rel="noopener noreferrer" aria-label="스나베 Google 지도 검색">📍 스나베</a><a href="https://www.google.com/maps/search/?api=1&amp;query=Depot%20Island%20Chatan%20Okinawa" target="_blank" rel="noopener noreferrer" aria-label="데포아일랜드 Google 지도 검색">📍 데포아일랜드</a><a class="ok6-ref" href="https://visitokinawajapan.com/destinations/okinawa-main-island/central-okinawa-main-island/chatan/" target="_blank" rel="noopener noreferrer">🔗 오키나와 공식 차탄 가이드</a></div></li><li id="ok6-day-3" tabindex="-1"><div class="ok6-head"><span class="ok6-day-title">DAY 3 · 12월 15일 (화)</span><span class="ok6-area">차탄/우라소에 → 나하 (슈리·국제거리)</span></div><div class="ok6-slots"><div class="ok6-slot"><span class="ok6-slot-label">오전</span><p class="ok6-slot-text">아카짱혼포 한비타운점 방문, 미보유 시 우라소에 PARCO CITY점 이동 (구매 목적 방문)</p></div><div class="ok6-slot"><span class="ok6-slot-label">오후</span><p class="ok6-slot-text">슈리성 방문 (정전 내부는 시간 지정 예약 안내 확인)</p></div><div class="ok6-slot"><span class="ok6-slot-label">저녁</span><p class="ok6-slot-text">일정 여유 시 국제거리·마키시 일대 산책 및 저녁 식사</p></div></div><div class="ok6-box"><strong>매장 확인 메모:</strong> 구매 목적 확인 항목: 리벨 JP2 매직블랙, 레모 3-in-1 + 골드 바운서 스터닝블랙, 호환 어댑터 / 미개봉 재고 여부, 박스 수·크기·무게 및 면세 절차를 매장에서 직접 확인 (재고·예약 확정 아님)</div><div class="ok6-food"><strong>주변 음식 후보 (참고용):</strong><ul><li>점심 후보: 슈리소바 (4.1/5, 290건) <a href="https://www.google.com/maps/search/?api=1&amp;query=Shuri%20Soba%20Naha%20Okinawa" target="_blank" rel="noopener noreferrer" aria-label="슈리소바 지도 검색">지도</a></li><li>저녁 후보: 유난기 (4.4/5, 594건) <a href="https://www.google.com/maps/search/?api=1&amp;query=Yunangi%20Naha%20Okinawa" target="_blank" rel="noopener noreferrer" aria-label="유난기 지도 검색">지도</a></li></ul></div><div class="ok6-links"><a href="https://www.google.com/maps/search/?api=1&amp;query=Akachan%20Honpo%20Hamby%20Town%20Chatan%20Okinawa" target="_blank" rel="noopener noreferrer" aria-label="아카짱혼포 한비타운점 Google 지도 검색">📍 아카짱혼포 한비타운점</a><a href="https://www.google.com/maps/search/?api=1&amp;query=Akachan%20Honpo%20Urasoe%20Parco%20City%20Okinawa" target="_blank" rel="noopener noreferrer" aria-label="아카짱혼포 우라소에 PARCO CITY점 Google 지도 검색">📍 아카짱혼포 우라소에 PARCO CITY점</a><a href="https://www.google.com/maps/search/?api=1&amp;query=Shurijo%20Castle%20Naha%20Okinawa" target="_blank" rel="noopener noreferrer" aria-label="슈리성 Google 지도 검색">📍 슈리성</a><a href="https://www.google.com/maps/search/?api=1&amp;query=Kokusai%20Dori%20Makishi%20Naha%20Okinawa" target="_blank" rel="noopener noreferrer" aria-label="국제거리·마키시 Google 지도 검색">📍 국제거리·마키시</a><a class="ok6-ref" href="https://stores.akachan.jp/605" target="_blank" rel="noopener noreferrer">🔗 한비타운점 매장 안내</a><a class="ok6-ref" href="https://stores.akachan.jp/602" target="_blank" rel="noopener noreferrer">🔗 우라소에 PARCO CITY점 안내</a><a class="ok6-ref" href="https://oki-park.jp/shurijo/ticket_guide/11414" target="_blank" rel="noopener noreferrer">🔗 슈리성 정전 시간 지정 예약 안내</a></div></li><li id="ok6-day-4" tabindex="-1"><div class="ok6-head"><span class="ok6-day-title">DAY 4 · 12월 16일 (수)</span><span class="ok6-area">모토부 (북부)</span></div><div class="ok6-slots"><div class="ok6-slot"><span class="ok6-slot-label">오전</span><p class="ok6-slot-text">북부 모토부 방면 이동 후 해양엑스포공원 일대 관람</p></div><div class="ok6-slot"><span class="ok6-slot-label">오후</span><p class="ok6-slot-text">오키나와 추라우미 수족관 관람 (우천 시 실내 수족관 위주 동선 조정)</p></div><div class="ok6-slot"><span class="ok6-slot-label">저녁</span><p class="ok6-slot-text">모토부 인근 저녁 식사 후 휴식</p></div></div><div class="ok6-food"><strong>주변 음식 후보 (참고용):</strong><ul><li>점심 후보: 카이호마루 (4.0/5, 117건) <a href="https://www.google.com/maps/search/?api=1&amp;query=Kaihomaru%20Motobu%20Okinawa" target="_blank" rel="noopener noreferrer" aria-label="카이호마루 지도 검색">지도</a></li><li>대안 후보: 모토부 목장 본점 (3.9/5, 108건 · 야키니쿠 대안) <a href="https://www.google.com/maps/search/?api=1&amp;query=Yakiniku%20Motobu%20Farm%20Motobu%20Okinawa" target="_blank" rel="noopener noreferrer" aria-label="모토부 목장 지도 검색">지도</a></li></ul></div><div class="ok6-links"><a href="https://www.google.com/maps/search/?api=1&amp;query=Okinawa%20Churaumi%20Aquarium%20Motobu" target="_blank" rel="noopener noreferrer" aria-label="오키나와 추라우미 수족관 Google 지도 검색">📍 오키나와 추라우미 수족관</a><a href="https://www.google.com/maps/search/?api=1&amp;query=Ocean%20Expo%20Park%20Motobu%20Okinawa" target="_blank" rel="noopener noreferrer" aria-label="해양엑스포공원 Google 지도 검색">📍 해양엑스포공원</a><a class="ok6-ref" href="https://churaumi.okinawa/en/guide/hour/" target="_blank" rel="noopener noreferrer">🔗 추라우미 수족관 운영시간 안내</a><a class="ok6-ref" href="https://visitokinawajapan.com/plan-your-trip/recommended-trips/three-day-main-island/" target="_blank" rel="noopener noreferrer">🔗 오키나와 공식 추천 코스</a></div></li><li id="ok6-day-5" tabindex="-1"><div class="ok6-head"><span class="ok6-day-title">DAY 5 · 12월 17일 (목)</span><span class="ok6-area">온나 해안 (세라가키는 숙박 후보)</span></div><div class="ok6-slots"><div class="ok6-slot"><span class="ok6-slot-label">오전</span><p class="ok6-slot-text">온나 해안 방면 이동 및 만좌모 경관 관람</p></div><div class="ok6-slot"><span class="ok6-slot-label">오후</span><p class="ok6-slot-text">온나노에키 나카유쿠이 시장 들르기 및 해안 드라이브 (세라가키는 숙박 후보지 중 하나)</p></div><div class="ok6-slot"><span class="ok6-slot-label">저녁</span><p class="ok6-slot-text">숙소 체크인 및 온나 일대 저녁 식사</p></div></div><div class="ok6-food"><strong>주변 음식 후보 (참고용):</strong><ul><li>간식/가벼운 식사 후보: 온나노에키 나카유쿠이 시장 (4.3/5, 805건) <a href="https://www.google.com/maps/search/?api=1&amp;query=Onna%20no%20Eki%20Nakayukui%20Market%20Onna%20Okinawa" target="_blank" rel="noopener noreferrer" aria-label="온나노에키 지도 검색">지도</a></li></ul></div><div class="ok6-links"><a href="https://www.google.com/maps/search/?api=1&amp;query=Cape%20Manzamo%20Onna%20Okinawa" target="_blank" rel="noopener noreferrer" aria-label="만좌모 Google 지도 검색">📍 만좌모</a><a href="https://www.google.com/maps/search/?api=1&amp;query=Onna%20no%20Eki%20Nakayukui%20Market%20Onna%20Okinawa" target="_blank" rel="noopener noreferrer" aria-label="온나노에키 나카유쿠이 시장 Google 지도 검색">📍 온나노에키 나카유쿠이 시장</a><a href="https://www.google.com/maps/search/?api=1&amp;query=Seragaki%20Onna%20Okinawa" target="_blank" rel="noopener noreferrer" aria-label="세라가키 (숙박 후보 지역) Google 지도 검색">📍 세라가키 (숙박 후보 지역)</a><a class="ok6-ref" href="https://visitokinawajapan.com/destinations/okinawa-main-island/northern-okinawa-main-island/onna-coast/" target="_blank" rel="noopener noreferrer">🔗 오키나와 공식 온나 해안 가이드</a></div></li><li id="ok6-day-6" tabindex="-1"><div class="ok6-head"><span class="ok6-day-title">DAY 6 · 12월 18일 (금)</span><span class="ok6-area">나하공항 출국</span></div><div class="ok6-slots"><div class="ok6-slot"><span class="ok6-slot-label">오전</span><p class="ok6-slot-text">숙소 체크아웃 후 렌터카 예약증에 기재된 지정 반납 지점으로 이동 및 차량 반납</p></div><div class="ok6-slot"><span class="ok6-slot-label">오후</span><p class="ok6-slot-text">나하공항 이동, 면세 구입 물품 세관 확인 절차 완료 후 수하물 위탁 및 출국</p></div><div class="ok6-slot"><span class="ok6-slot-label">저녁</span><p class="ok6-slot-text">귀국 일정 마무리</p></div></div><div class="ok6-links"><a href="https://www.google.com/maps/search/?api=1&amp;query=Naha%20Airport%20International%20Terminal%20Okinawa" target="_blank" rel="noopener noreferrer" aria-label="나하공항 국제선 터미널 Google 지도 검색">📍 나하공항 국제선 터미널</a><a class="ok6-ref" href="https://www.naha-airport.co.jp/news/22570/" target="_blank" rel="noopener noreferrer">🔗 나하공항 면세품 세관 확인 안내</a></div></li></ol>
+    </main>
+
+    <aside id="ok6-sources" aria-label="일정 및 식당 출처 안내"><strong>출처 및 유의사항</strong><ul><li>식당 평점 및 리뷰 수 출처: 공개 장소 검색 기준 (2026-12-06 수집 · 실시간 정보 아님). 실제 영업시간, 휴무일, 대기 현황은 각 장소의 Google 지도 링크에서 방문 전 최신 정보를 확인하세요.</li><li>공식 관광·시설 안내: <a href="https://visitokinawajapan.com/plan-your-trip/recommended-trips/three-day-main-island/" target="_blank" rel="noopener noreferrer">Visit Okinawa 추천 코스</a>, <a href="https://visitokinawajapan.com/destinations/okinawa-main-island/central-okinawa-main-island/chatan/" target="_blank" rel="noopener noreferrer">차탄 안내</a>, <a href="https://visitokinawajapan.com/destinations/okinawa-main-island/northern-okinawa-main-island/onna-coast/" target="_blank" rel="noopener noreferrer">온나 해안 안내</a>, <a href="https://churaumi.okinawa/en/guide/hour/" target="_blank" rel="noopener noreferrer">추라우미 수족관 운영안내</a>, <a href="https://oki-park.jp/shurijo/ticket_guide/11414" target="_blank" rel="noopener noreferrer">슈리성 정전 예약안내</a>, <a href="https://www.naha-airport.co.jp/news/22570/" target="_blank" rel="noopener noreferrer">나하공항 세관안내</a></li></ul></aside>
+  </div>
+</body>
+</html>
+
