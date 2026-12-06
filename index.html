@@ -1404,7 +1404,7 @@
       for (var i = 0; i < existingNodes.length; i++) {
         infoWrap.appendChild(existingNodes[i]);
       }
-      infoWrap.appendChild(buildCreditElement(photo));
+      
 
       foodLi.appendChild(thumbWrap);
       foodLi.appendChild(infoWrap);
@@ -1437,10 +1437,6 @@
         if (!dayLi) {
           continue;
         }
-        var heroKey = DAY_KEYS[dayId];
-        if (catalog[heroKey]) {
-          injectDayHero(dayLi, catalog[heroKey]);
-        }
         var foodItems = dayLi.querySelectorAll(".ok6-food ul > li");
         for (var j = 0; j < foodItems.length; j++) {
           enhanceFoodItem(foodItems[j], catalog);
@@ -1456,6 +1452,698 @@
   })();
 </script>
 
+<script>Object.assign(TRIP_PHOTOS,{"hamby":{"src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7d/San-A_Hamby_Town.JPG/960px-San-A_Hamby_Town.JPG","source":"https://commons.wikimedia.org/wiki/File:San-A_Hamby_Town.JPG","author":"Abasaa","license":"퍼블릭 도메인","label":"한비타운 외관 · 2011년 기록"},"sunset":{"src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3c/Sunset_beach_at_Okinawa.jpg/960px-Sunset_beach_at_Okinawa.jpg","source":"https://commons.wikimedia.org/wiki/File:Sunset_beach_at_Okinawa.jpg","author":"Mokkie","license":"CC BY-SA 3.0","label":"데포아일랜드 인근 차탄 선셋비치"},"expo":{"src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/7/75/Okinawa_Ocean_Expo_Park_view_hdsr_Vlux5_14.jpg/960px-Okinawa_Ocean_Expo_Park_view_hdsr_Vlux5_14.jpg","source":"https://commons.wikimedia.org/wiki/File:Okinawa_Ocean_Expo_Park_view_hdsr_Vlux5_14.jpg","author":"Hyppolyte de Saint-Rambert","license":"CC BY 4.0","label":"해양엑스포공원 입구"},"makishi":{"src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dc/JP_%E6%97%A5%E6%9C%AC_Japan_%E6%B2%96%E7%B9%A9_OKINAWA_%E9%82%A3%E9%9C%B8_Naha_%E7%89%A7%E5%BF%97%E5%85%AC%E8%A8%AD%E5%B8%82%E5%A0%B4_Makishi_First_Public_Market_at_%E5%9C%8B%E9%9A%9B%E9%80%9A_KokusaiDori_%E5%A4%A7%E5%B9%B3%E9%80%9A%E5%95%86%E5%BA%97%E8%A1%97_TaiHeiDori_Business_Street_January_2025_R12S_14.jpg/960px-JP_%E6%97%A5%E6%9C%AC_Japan_%E6%B2%96%E7%B9%A9_OKINAWA_%E9%82%A3%E9%9C%B8_Naha_%E7%89%A7%E5%BF%97%E5%85%AC%E8%A8%AD%E5%B8%82%E5%A0%B4_Makishi_First_Public_Market_at_%E5%9C%8B%E9%9A%9B%E9%80%9A_KokusaiDori_%E5%A4%A7%E5%B9%B3%E9%80%9A%E5%95%86%E5%BA%97%E8%A1%97_TaiHeiDori_Business_Street_January_2025_R12S_14.jpg","source":"https://commons.wikimedia.org/wiki/File:JP_%E6%97%A5%E6%9C%AC_Japan_%E6%B2%96%E7%B9%A9_OKINAWA_%E9%82%A3%E9%9C%B8_Naha_%E7%89%A7%E5%BF%97%E5%85%AC%E8%A8%AD%E5%B8%82%E5%A0%B4_Makishi_First_Public_Market_at_%E5%9C%8B%E9%9A%9B%E9%80%9A_KokusaiDori_%E5%A4%A7%E5%B9%B3%E9%80%9A%E5%95%86%E5%BA%97%E8%A1%97_TaiHeiDori_Business_Street_January_2025_R12S_14.jpg","author":"Naha Mama Pavilionz","license":"CC0","label":"마키시 공설시장 일대"}});</script>
+<style>
+  /* 1. 일정 행 아코디언 (<details><summary>) */
+  #plan .ok6-slot-acc {
+    border: 1px solid var(--border, #e2e8f0);
+    border-radius: 10px;
+    background: var(--card, #ffffff);
+    overflow: hidden;
+    transition: border-color 0.15s ease;
+  }
+  #plan .ok6-slot-acc + .ok6-slot-acc {
+    margin-top: 8px;
+  }
+  #plan .ok6-slot-acc[open] {
+    border-color: #94a3b8;
+  }
+  #plan .ok6-slot-summary {
+    list-style: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 11px 14px;
+    user-select: none;
+  }
+  #plan .ok6-slot-summary::-webkit-details-marker {
+    display: none;
+  }
+  #plan .ok6-slot-summary:focus-visible {
+    outline: 2px solid #2563eb;
+    outline-offset: -2px;
+  }
+  #plan .ok6-slot-summary-main {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 10px;
+    min-width: 0;
+    flex: 1;
+  }
+  #plan .ok6-slot-chevron {
+    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #64748b;
+    font-size: 0.75rem;
+    transition: transform 0.18s ease;
+  }
+  #plan .ok6-slot-acc[open] .ok6-slot-chevron {
+    transform: rotate(180deg);
+  }
+  #plan .ok6-slot-panel {
+    padding: 0 14px 14px;
+    border-top: 1px solid #f1f5f9;
+  }
+  #plan .ok6-slot-figure {
+    margin: 12px 0 10px;
+    border-radius: 8px;
+    overflow: hidden;
+    aspect-ratio: 16 / 9;
+    background: #f1f5f9;
+    border: 1px solid #e2e8f0;
+  }
+  #plan .ok6-slot-figure img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+  }
+  #plan .ok6-slot-figure.is-broken {
+    aspect-ratio: auto;
+    min-height: 54px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px;
+    font-size: 0.8125rem;
+    color: #64748b;
+  }
+  #plan .ok6-slot-desc {
+    margin: 10px 0 0;
+    font-size: 0.875rem;
+    line-height: 1.55;
+    color: #334155;
+    overflow-wrap: anywhere;
+  }
+
+  /* 2. 맛집 가로 스크롤 스냅 캐러셀 */
+  #plan .ok6-food-carousel {
+    position: relative;
+  }
+  #plan .ok6-food-carousel > ul {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    gap: 12px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding: 4px 2px 8px;
+    margin: 0;
+    list-style: none;
+  }
+  #plan .ok6-food-carousel > ul::-webkit-scrollbar {
+    display: none;
+  }
+  #plan .ok6-food-carousel > ul > li {
+    flex: 0 0 82%;
+    max-width: 82%;
+    scroll-snap-align: start;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 10px;
+    border: 1px solid var(--border, #e2e8f0);
+    border-radius: 10px;
+    background: var(--card, #ffffff);
+    box-sizing: border-box;
+  }
+  #plan .ok6-food-carousel.is-single > ul > li {
+    flex: 1 1 100%;
+    max-width: 100%;
+  }
+  @media (min-width: 600px) {
+    #plan .ok6-food-carousel > ul > li {
+      flex: 0 0 260px;
+      max-width: 260px;
+    }
+    #plan .ok6-food-carousel.is-single > ul > li {
+      flex: 1 1 100%;
+      max-width: 100%;
+    }
+  }
+  #plan .ok6-food-carousel .ok6-food-thumb-wrap {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  #plan .ok6-food-carousel .ok6-food-media {
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    border-radius: 7px;
+    overflow: hidden;
+    background: #f1f5f9;
+  }
+  #plan .ok6-food-carousel .ok6-food-info {
+    font-size: 0.85rem;
+    line-height: 1.45;
+    color: #0f172a;
+    overflow-wrap: anywhere;
+  }
+  #plan .ok6-food-carousel .ok6-food-action {
+    margin-top: auto;
+    padding-top: 6px;
+    border-top: 1px solid #f1f5f9;
+  }
+  #plan .ok6-food-carousel .ok6-food-action a {
+    width: 100%;
+    min-height: 36px;
+    justify-content: center;
+  }
+  #plan .ok6-food-nav {
+    display: flex;
+    justify-content: flex-end;
+    gap: 6px;
+    margin-bottom: 6px;
+  }
+  #plan .ok6-food-arrow {
+    appearance: none;
+    border: 1px solid var(--border, #cbd5e1);
+    background: #ffffff;
+    color: #0f172a;
+    border-radius: 8px;
+    width: 34px;
+    height: 34px;
+    font-size: 0.95rem;
+    line-height: 1;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  #plan .ok6-food-arrow:hover {
+    background: #f8fafc;
+  }
+  #plan .ok6-food-arrow:disabled {
+    opacity: 0.35;
+    cursor: default;
+  }
+
+  /* 3. 하단 필수 공식 링크 & 사진 저작권 접힘 메뉴 */
+  .ok6-footer-meta {
+    margin: 24px 0 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    font-size: 0.8125rem;
+    color: #475569;
+  }
+  .ok6-official-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 8px;
+    padding: 10px 12px;
+    border: 1px solid var(--border, #e2e8f0);
+    border-radius: 10px;
+    background: #f8fafc;
+  }
+  .ok6-official-title {
+    font-weight: 700;
+    color: #0f172a;
+    margin-right: 4px;
+  }
+  .ok6-official-bar a {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 9px;
+    border-radius: 6px;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    color: #1e293b;
+    text-decoration: none;
+    font-size: 0.75rem;
+    font-weight: 600;
+    min-height: 30px;
+  }
+  .ok6-official-bar a:hover {
+    border-color: #2563eb;
+    color: #2563eb;
+  }
+  .ok6-copyright-details {
+    border: 1px solid var(--border, #e2e8f0);
+    border-radius: 10px;
+    background: #ffffff;
+    padding: 8px 12px;
+  }
+  .ok6-copyright-details > summary {
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 0.75rem;
+    color: #64748b;
+    list-style: none;
+  }
+  .ok6-copyright-details > summary::-webkit-details-marker {
+    display: none;
+  }
+  .ok6-copyright-list {
+    margin: 8px 0 0;
+    padding-left: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 0.75rem;
+    line-height: 1.45;
+    color: #475569;
+    overflow-wrap: anywhere;
+  }
+  .ok6-copyright-list a {
+    color: #2563eb;
+    text-decoration: underline;
+    display: inline;
+    min-height: auto;
+    padding: 0;
+  }
+</style>
+<script>
+  (function () {
+    "use strict";
+
+    var LICENSE_URLS = {
+      "CC BY 4.0":"https://creativecommons.org/licenses/by/4.0/",
+      "CC BY-SA 3.0":"https://creativecommons.org/licenses/by-sa/3.0/",
+      "CC0": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "CC BY 2.0": "https://creativecommons.org/licenses/by/2.0/",
+      "CC BY 3.0": "https://creativecommons.org/licenses/by/3.0/",
+      "CC BY-SA 4.0": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "퍼블릭 도메인": "https://creativecommons.org/publicdomain/mark/1.0/"
+    };
+
+    var SLOT_PHOTO_MATRIX = [
+      [null, "naha", "chatan"],
+      ["hamby", "chatan", "sunset"],
+      ["shuri", "makishi", "goya"],
+      ["expo", "aqua", "seafood"],
+      ["onna", null, "onna"],
+      [null, "naha", null]
+    ];
+
+    var FOOD_KEYS = {
+      sushi: true,
+      pancake: true,
+      soba: true,
+      goya: true,
+      seafood: true,
+      beef: true,
+      grapes: true
+    };
+
+    var ESSENTIAL_LINK_KEYWORDS = [
+      "한비", "파르코", "아카짱", "수족관", "츄라우미",
+      "해양박", "슈리성", "예약", "영업", "운영"
+    ];
+
+    function getCatalog() {
+      if (typeof TRIP_PHOTOS !== "undefined" && TRIP_PHOTOS) {
+        return TRIP_PHOTOS;
+      }
+      return window.TRIP_PHOTOS || {};
+    }
+
+    function isSafeUrl(u) {
+      return typeof u === "string" && /^https?:\/\//i.test(u.trim());
+    }
+
+    function removeExistingHeroesAndCredits() {
+      var heroes = document.querySelectorAll("#plan .ok6-hero-photo");
+      for (var i = 0; i < heroes.length; i++) {
+        heroes[i].remove();
+      }
+      var credits = document.querySelectorAll("#plan .ok6-credit-links");
+      for (var j = 0; j < credits.length; j++) {
+        credits[j].remove();
+      }
+    }
+
+    function buildSlotImage(photo, fallbackLabel) {
+      var fig = document.createElement("figure");
+      fig.className = "ok6-slot-figure";
+
+      var onFail = function () {
+        while (fig.firstChild) {
+          fig.removeChild(fig.firstChild);
+        }
+        fig.classList.add("is-broken");
+        fig.textContent = "사진 로드 실패 · " + (photo.label || fallbackLabel);
+      };
+
+      if (!isSafeUrl(photo.src)) {
+        onFail();
+        return fig;
+      }
+
+      var img = document.createElement("img");
+      img.loading = "lazy";
+      img.decoding = "async";
+      img.referrerPolicy = "no-referrer";
+      img.alt = photo.label || fallbackLabel;
+      img.addEventListener("error", onFail, { once: true });
+      img.src = photo.src;
+      fig.appendChild(img);
+      return fig;
+    }
+
+    function transformDaySlots(dayLi, dayIdx, catalog) {
+      var slots = Array.prototype.slice.call(dayLi.querySelectorAll(".ok6-slot"));
+      if (!slots.length) {
+        return;
+      }
+
+      var detailBox = dayLi.querySelector(".ok6-day-detail");
+      var detailPs = detailBox
+        ? Array.prototype.slice.call(detailBox.querySelectorAll("p"))
+        : [];
+      var rowKeys = SLOT_PHOTO_MATRIX[dayIdx] || [];
+      var createdDetails = [];
+
+      for (var sIdx = 0; sIdx < slots.length; sIdx++) {
+        var slot = slots[sIdx];
+        if (slot.dataset.ok6AccDone === "1") {
+          continue;
+        }
+        slot.dataset.ok6AccDone = "1";
+
+        var details = document.createElement("details");
+        details.className = "ok6-slot-acc";
+
+        var summary = document.createElement("summary");
+        summary.className = "ok6-slot-summary";
+
+        var mainWrap = document.createElement("span");
+        mainWrap.className = "ok6-slot-summary-main";
+
+        var head = slot.querySelector(".ok6-slot-head");
+        if (head) {
+          head.style.margin = "0";
+          mainWrap.appendChild(head);
+        } else {
+          while (slot.firstChild) {
+            mainWrap.appendChild(slot.firstChild);
+          }
+        }
+
+        var chevron = document.createElement("span");
+        chevron.className = "ok6-slot-chevron";
+        chevron.setAttribute("aria-hidden", "true");
+        chevron.textContent = "▼";
+
+        summary.appendChild(mainWrap);
+        summary.appendChild(chevron);
+        details.appendChild(summary);
+
+        var panel = document.createElement("div");
+        panel.className = "ok6-slot-panel";
+
+        var photoKey = rowKeys[sIdx] || null;
+        var photo = photoKey ? catalog[photoKey] : null;
+        var titleNode = mainWrap.querySelector(".ok6-short-title");
+        var titleText = titleNode ? titleNode.textContent.trim() : "일정 상세";
+
+        if (photo && !FOOD_KEYS[photoKey]) {
+          panel.appendChild(buildSlotImage(photo, titleText));
+        }
+
+        var descP = document.createElement("p");
+        descP.className = "ok6-slot-desc";
+        if (detailPs[sIdx] && detailPs[sIdx].textContent.trim()) {
+          descP.textContent = detailPs[sIdx].textContent.trim().replace(/^(오전|오후|저녁)\s*·\s*/, "");
+        } else {
+          descP.textContent = titleText;
+        }
+        panel.appendChild(descP);
+
+        details.appendChild(panel);
+        slot.parentNode.replaceChild(details, slot);
+        createdDetails.push(details);
+      }
+
+      if (detailBox) {
+        detailBox.remove();
+      }
+
+      for (var dIdx = 0; dIdx < createdDetails.length; dIdx++) {
+        (function (target) {
+          target.addEventListener("toggle", function () {
+            if (!target.open) {
+              return;
+            }
+            for (var k = 0; k < createdDetails.length; k++) {
+              if (createdDetails[k] !== target && createdDetails[k].open) {
+                createdDetails[k].open = false;
+              }
+            }
+          });
+        })(createdDetails[dIdx]);
+      }
+    }
+
+    function refineFoodBadgesAndText(dayLi) {
+      var items = dayLi.querySelectorAll(".ok6-food ul > li");
+      for (var i = 0; i < items.length; i++) {
+        var li = items[i];
+        var badge = li.querySelector(".ok6-food-badge");
+        if (badge) {
+          var bText = badge.textContent || "";
+          if (bText.indexOf("슈리소바") !== -1) {
+            badge.textContent = "슈리소바 기록 사진";
+          } else {
+            badge.textContent = "메뉴 참고 사진";
+          }
+        }
+        var info = li.querySelector(".ok6-food-info");
+        if (info) { var s=info.textContent.trim(); var m=s.match(/^(?:[^:]+ 후보:\s*|차탄 지역 후보:\s*)?(.+?)\s*\((?:브런치 )?(\d\.\d)\/5,\s*([\d,]+)건[^)]*\)\s*$/); if(m){var title=document.createElement("strong"); title.textContent=m[1]; info.replaceChildren(title, document.createElement("br"), document.createTextNode("★ "+m[2]+" · "+m[3]+"건"));} }
+        if (info) {
+          var walker = document.createTreeWalker(info, NodeFilter.SHOW_TEXT, null);
+          var textNodes = [];
+          var n;
+          while ((n = walker.nextNode())) {
+            textNodes.push(n);
+          }
+          for (var t = 0; t < textNodes.length; t++) {
+            var val = textNodes[t].nodeValue || "";
+            if (/실제\s*매장\s*사진|매장\s*사진\s*아님|참고용\s*이미지/.test(val)) {
+              textNodes[t].nodeValue = "";
+            }
+          }
+        }
+      }
+    }
+
+    function setupFoodCarousel(dayLi) {
+      var foodBoxes = dayLi.querySelectorAll(".ok6-food");
+      for (var i = 0; i < foodBoxes.length; i++) {
+        var box = foodBoxes[i];
+        var title = box.querySelector(".ok6-food-heading, :scope > strong"); if(title){title.textContent = "맛집";}
+        var ul = box.querySelector("ul");
+        if (!ul || ul.parentElement.classList.contains("ok6-food-carousel")) {
+          continue;
+        }
+        var cards = ul.querySelectorAll(":scope > li");
+        if (!cards.length) {
+          continue;
+        }
+
+        var wrap = document.createElement("div");
+        wrap.className = "ok6-food-carousel";
+        if (cards.length === 1) {
+          wrap.classList.add("is-single");
+        }
+
+        ul.parentNode.insertBefore(wrap, ul);
+
+        if (cards.length > 1) {
+          var nav = document.createElement("div");
+          nav.className = "ok6-food-nav";
+
+          var prevBtn = document.createElement("button");
+          prevBtn.type = "button";
+          prevBtn.className = "ok6-food-arrow";
+          prevBtn.setAttribute("aria-label", "이전 맛집");
+          prevBtn.textContent = "‹";
+
+          var nextBtn = document.createElement("button");
+          nextBtn.type = "button";
+          nextBtn.className = "ok6-food-arrow";
+          nextBtn.setAttribute("aria-label", "다음 맛집");
+          nextBtn.textContent = "›";
+
+          var updateArrows = function () {
+            prevBtn.disabled = ul.scrollLeft <= 4;
+            nextBtn.disabled = ul.scrollLeft + ul.clientWidth >= ul.scrollWidth - 4;
+          };
+
+          prevBtn.addEventListener("click", function () {
+            var step = Math.max(220, Math.round(ul.clientWidth * 0.78));
+            ul.scrollBy({ left: -step, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+          });
+          nextBtn.addEventListener("click", function () {
+            var step = Math.max(220, Math.round(ul.clientWidth * 0.78));
+            ul.scrollBy({ left: step, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+          });
+
+          ul.addEventListener("scroll", updateArrows, { passive: true });
+          window.addEventListener("resize", updateArrows, { passive: true });
+
+          nav.appendChild(prevBtn);
+          nav.appendChild(nextBtn);
+          wrap.appendChild(nav);
+          if (typeof ResizeObserver === "function") { new ResizeObserver(updateArrows).observe(ul); }
+          requestAnimationFrame(updateArrows);
+        }
+
+        wrap.appendChild(ul);
+      }
+    }
+
+    function buildBottomMeta(catalog) {
+      if (document.querySelector(".ok6-footer-meta")) {
+        return;
+      }
+
+      var essentialLinks = [];
+      var seenHrefs = {};
+      var legacy = document.getElementById("ok6-sources");
+      if (legacy) legacy.remove();
+      var allowed = {"stores.akachan.jp/605":"한비타운 매장", "stores.akachan.jp/602":"파르코시티 매장", "oki-park.jp/shurijo/ticket_guide/11414":"슈리성 예약", "churaumi.okinawa/en/guide/hour/":"수족관 운영시간", "www.naha-airport.co.jp/news/22570/":"면세품 세관 확인"};
+      document.querySelectorAll("#plan .ok6-ref").forEach(function(link){
+        var u = new URL(link.href); var label = allowed[u.hostname+u.pathname];
+        if (!label) {link.remove(); return;}
+        link.textContent = label; link.classList.remove("ok6-ref");
+      });
+      var footer = document.createElement("footer");
+      footer.className = "ok6-footer-meta";
+
+      if (essentialLinks.length > 0) {
+        var bar = document.createElement("div");
+        bar.className = "ok6-official-bar";
+        var title = document.createElement("span");
+        title.className = "ok6-official-title";
+        title.textContent = "일정 필수 공식 안내";
+        bar.appendChild(title);
+        for (var m = 0; m < essentialLinks.length; m++) {
+          bar.appendChild(essentialLinks[m]);
+        }
+        footer.appendChild(bar);
+      }
+
+      var keys = Object.keys(catalog);
+      if (keys.length > 0) {
+        var details = document.createElement("details");
+        details.className = "ok6-copyright-details";
+
+        var summary = document.createElement("summary");
+        summary.textContent = "사진 저작권";
+        details.appendChild(summary);
+
+        var ul = document.createElement("ul");
+        ul.className = "ok6-copyright-list";
+
+        for (var idx = 0; idx < keys.length; idx++) {
+          var key = keys[idx];
+          var item = catalog[key];
+          if (!item || !item.src) {
+            continue;
+          }
+          var li = document.createElement("li");
+          var headText = (item.label || key) + (item.author ? " — " + item.author : "") + " (크롭) · ";
+          li.appendChild(document.createTextNode(headText));
+
+          if (isSafeUrl(item.source)) {
+            var srcLink = document.createElement("a");
+            srcLink.href = item.source;
+            srcLink.textContent = "Commons 원본";
+            srcLink.target = "_blank";
+            srcLink.rel = "noopener noreferrer";
+            li.appendChild(srcLink);
+          }
+
+          if (item.license) {
+            li.appendChild(document.createTextNode(" · "));
+            var licUrl = LICENSE_URLS[item.license];
+            if (licUrl) {
+              var licLink = document.createElement("a");
+              licLink.href = licUrl;
+              licLink.textContent = item.license;
+              licLink.target = "_blank";
+              licLink.rel = "noopener noreferrer";
+              li.appendChild(licLink);
+            } else {
+              li.appendChild(document.createTextNode(item.license));
+            }
+          }
+          ul.appendChild(li);
+        }
+
+        details.appendChild(ul);
+        footer.appendChild(details);
+      }
+
+      var plan = document.getElementById("plan");
+      if (plan && plan.parentNode) {
+        plan.parentNode.insertBefore(footer, plan.nextSibling);
+      } else {
+        document.body.appendChild(footer);
+      }
+    }
+
+    function applyUxUpgradeOnce() {
+      var plan = document.getElementById("plan");
+      if (!plan || plan.dataset.ok6UxUpgraded === "1") {
+        return;
+      }
+      plan.dataset.ok6UxUpgraded = "1";
+
+      var catalog = getCatalog();
+      removeExistingHeroesAndCredits();
+
+      for (var d = 1; d <= 6; d++) {
+        var dayLi = document.getElementById("ok6-day-" + d);
+        if (!dayLi) {
+          continue;
+        }
+        transformDaySlots(dayLi, d - 1, catalog);
+        refineFoodBadgesAndText(dayLi);
+        setupFoodCarousel(dayLi);
+      }
+
+      buildBottomMeta(catalog);
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", applyUxUpgradeOnce, { once: true });
+    } else {
+      applyUxUpgradeOnce();
+    }
+  })();
+</script>
+<style>
+#plan .ok6-slot-acc + .ok6-slot-acc {margin-top:0}
+#plan .ok6-slot-figure {max-height:360px}
+#plan .ok6-food-carousel > ul > li.ok6-food-has-photo{display:flex;flex:0 0 82%;min-width:0;max-width:82%;scroll-snap-align:start;padding:10px;gap:7px}
+#plan .ok6-food-carousel.is-single > ul > li.ok6-food-has-photo {flex:0 0 min(100%,420px);max-width:100%}
+#plan .ok6-food-carousel .ok6-food-media{aspect-ratio:16/9}
+#plan .ok6-food-carousel .ok6-food-badge{width:max-content;padding:0;background:none;font-size:.72rem}
+#plan .ok6-food-carousel .ok6-food-nav{margin:-32px 0 6px;padding:0;pointer-events:none}
+#plan .ok6-food-carousel .ok6-food-arrow{pointer-events:auto;width:40px;height:40px}
+#plan .ok6-food-carousel ul{scroll-padding-inline:2px;overscroll-behavior-x:contain}
+#plan .ok6-food-carousel .ok6-food-info strong{color:inherit}
+.ok6-copyright-details > summary {list-style:revert}
+.ok6-copyright-details > summary::-webkit-details-marker {display:revert}
+@media(min-width:650px){#plan .ok6-food-carousel:not(.is-single) > ul > li.ok6-food-has-photo{flex-basis:58%;max-width:58%}}
+@media(prefers-reduced-motion:reduce){#plan .ok6-food-carousel > ul{scroll-behavior:auto}}
+</style>
 </body>
 </html>
 
